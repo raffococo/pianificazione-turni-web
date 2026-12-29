@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pianificazione Turni — PET Web</title>
+  <link rel="icon" href="icon.png" />
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-2: #eef3f9;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #dce4ef;
+      --primary: #0f4c81;
+      --primary-light: #e0effd;
+      --teal: #00838f;
+      --anam: #2563eb;
+      --ref: #dc2626;
+      --cer: #d97706;
+      --ferie: #059669;
+      --pref: #7c3aed;
+      --warn: #ea580c;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--teal));
+      color: #fff;
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 3px 14px rgba(15, 76, 129, 0.22);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img { width: 38px; height: 38px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.25); }
+    .brand h1 { margin: 0; font-size: 18px; font-weight: 700; }
+    .brand small { opacity: 0.85; font-size: 12px; display: block; }
+    .top-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-weight: 600;
+      font-size: 13px;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-white { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.28); }
+    .btn-white:hover { background: rgba(255,255,255,0.26); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { filter: brightness(1.1); }
+    .btn-teal { background: var(--teal); color: #fff; }
+    .btn-teal:hover { filter: brightness(1.1); }
+    .btn-outline { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    .btn-outline:hover { background: var(--surface-2); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    nav.tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--surface);
+      padding: 8px 24px;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+    .tab-btn.active { background: var(--primary-light); color: var(--primary); }
+
+    main { max-width: 1320px; margin: 20px auto; padding: 0 20px 60px; }
+
+    .banner {
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      margin-bottom: 16px;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .banner-info { background: #e0f2fe; color: #075985; border: 1px solid #bae6fd; }
+    .banner-warn { background: #ffedd5; color: #9a3412; border: 1px solid #fed7aa; }
+    .banner-ok   { background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
+
+    .month-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .month-nav { display: flex; align-items: center; gap: 12px; }
+    .month-title { font-size: 18px; font-weight: 700; min-width: 180px; text-align: center; text-transform: capitalize; }
+
+    .week-block { margin-bottom: 22px; }
+    .week-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      padding: 0 4px;
+    }
+    .week-header h3 { margin: 0; font-size: 14px; color: var(--primary); }
+
+    .grid-table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      box-shadow: var(--shadow);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 10px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: var(--surface-2); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); white-space: nowrap; }
+    tr:last-child td { border-bottom: none; }
+    tr.closed-row { background: #fff7ed; }
+    tr.clickable-row:hover { background: #f8fafc; cursor: pointer; }
+
+    .day-badge {
+      display: inline-block;
+      background: var(--primary);
+      color: #fff;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .day-badge.closed { background: var(--warn); }
+
+    .chip {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      margin: 1px 2px;
+      white-space: nowrap;
+    }
+    .chip-anam { background: rgba(37,99,235,0.12); color: var(--anam); }
+    .chip-ref  { background: rgba(220,38,38,0.12); color: var(--ref); }
+    .chip-agg  { background: rgba(0,131,143,0.12); color: var(--teal); }
+    .chip-cer  { background: rgba(217,119,6,0.14); color: #92400e; }
+    .chip-fer  { background: rgba(5,150,105,0.14); color: var(--ferie); }
+    .chip-mal  { background: rgba(124,58,237,0.14); color: var(--pref); }
+
+    .ev-tag {
+      display: block;
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      margin-bottom: 3px;
+      font-weight: 500;
+    }
+    .ev-pref { background: rgba(124,58,237,0.12); color: var(--pref); }
+    .ev-cal  { background: rgba(217,119,6,0.14); color: #92400e; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .card h2 { margin-top: 0; font-size: 16px; }
+
+    .equity-bar-bg { width: 120px; height: 8px; background: var(--surface-2); border-radius: 4px; overflow: hidden; display: inline-block; vertical-align: middle; }
+    .equity-bar-fill { height: 100%; background: var(--primary); border-radius: 4px; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border-radius: 14px;
+      max-width: 640px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .modal-header h2 { margin: 0; font-size: 18px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+    label.field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--muted); }
+    input[type="text"], input[type="password"], input[type="date"], select {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+    .multi-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); }
+    .toggle-chip {
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #fff;
+      user-select: none;
+    }
+    .toggle-chip.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+      display: none;
+      z-index: 200;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <img src="icon.png" alt="Icon" onerror="this.style.display='none'" />
+    <div>
+      <h1>Pianificazione Turni — PET</h1>
+      <small id="headerSub">Web App PC sincronizzata con App Android</small>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button class="btn-white" onclick="pullFromGitHub()">⬇ Scarica Online</button>
+    <button class="btn-white" onclick="pushToGitHub()" id="btnPush">⬆ Salva Online</button>
+    <button class="btn-white" onclick="refreshLiveEvents()">🔄 Leggi Preferenze</button>
+    <button class="btn-white" onclick="openCalSyncModal()">📅 Sincronizza Calendario</button>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="tab-btn active" onclick="switchTab('turni', this)">📅 Griglia Turni</button>
+  <button class="tab-btn" onclick="switchTab('stats', this)">📊 Statistiche</button>
+  <button class="tab-btn" onclick="switchTab('staff', this)">👥 Staff & Anni</button>
+  <button class="tab-btn" onclick="switchTab('settings', this)">⚙️ Impostazioni</button>
+</nav>
+
+<main>
+  <div id="setupBanner" class="banner banner-warn" style="display:none;">
+    <span>⚠️ Configura il tuo <strong>GitHub Personal Access Token</strong> in <strong>Impostazioni</strong> per caricare e salvare i turni dal repository privato.</span>
+    <button class="btn-primary btn-sm" onclick="switchTab('settings', document.querySelectorAll('.tab-btn')[3])">Configura ora</button>
+  </div>
+
+  <!-- TAB 1: TURNI -->
+  <section id="tab-turni">
+    <div class="month-bar">
+      <div class="month-nav">
+        <button class="btn-outline" onclick="changeMonth(-1)">◀</button>
+        <div class="month-title" id="monthLabel"></div>
+        <button class="btn-outline" onclick="changeMonth(1)">▶</button>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn-teal" onclick="openCalSyncModal()">📅 Sincronizza Intervallo su Calendario</button>
+      </div>
+    </div>
+    <div id="weeksContainer"></div>
+  </section>
+
+  <!-- TAB 2: STATISTICHE -->
+  <section id="tab-stats" style="display:none;">
+    <div class="month-bar">
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <button class="btn-primary btn-sm" id="stModeMese" onclick="setStatsMode('mese')">Mensili</button>
+        <button class="btn-outline btn-sm" id="stModeGlob" onclick="setStatsMode('globale')">Globali</button>
+        <button class="btn-outline btn-sm" id="stModeAnno" onclick="setStatsMode('anno')">Anno Accademico</button>
+        <label style="font-size:13px; margin-left:10px; display:inline-flex; align-items:center; gap:5px;">
+          <input type="checkbox" id="chkOnlyInPet" checked onchange="renderStats()" /> Solo attivi in PET nel mese
+        </label>
+      </div>
+      <div class="month-nav" id="statsMonthNav">
+        <button class="btn-outline btn-sm" onclick="changeMonth(-1)">◀</button>
+        <span id="statsMonthLabel" style="font-weight:700; text-transform:capitalize;"></span>
+        <button class="btn-outline btn-sm" onclick="changeMonth(1)">▶</button>
+        <button class="btn-outline btn-sm" onclick="exportStatsCsv()">⬇ Esporta CSV</button>
+      </div>
+    </div>
+    <div class="grid-table-wrap">
+      <table id="statsTable"></table>
+    </div>
+  </section>
+
+  <!-- TAB 3: STAFF -->
+  <section id="tab-staff" style="display:none;">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h2 style="margin:0;">Specializzandi & Anno di Corso</h2>
+        <button class="btn-primary btn-sm" onclick="addStaffPrompt()">+ Aggiungi Medico</button>
+      </div>
+      <p style="font-size:12px; color:var(--muted); margin-top:0;">
+        Le lezioni di <strong>Fanti</strong> e i <strong>Seminari</strong> si applicano automaticamente a <strong>TUTTI</strong>; le lezioni per anno (I, II, III, IV) si applicano solo ai medici dell'anno corrispondente.
+      </p>
+      <div class="grid-table-wrap">
+        <table id="staffTable"></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: IMPOSTAZIONI -->
+  <section id="tab-settings" style="display:none;">
+    <div class="card">
+      <h2>Connessione GitHub Privato & Google Apps Script</h2>
+      <div class="form-grid">
+        <label class="field">GitHub Owner / Repo
+          <input type="text" id="cfgRepo" value="raffococo/pianificazione-turni" />
+        </label>
+        <label class="field">GitHub Personal Access Token (Fine-grained)
+          <input type="password" id="cfgToken" placeholder="github_pat_..." />
+        </label>
+        <label class="field" style="grid-column: 1 / -1;">URL Web App Google Apps Script (per leggere preferenze e sincronizzare Calendar da PC)
+          <input type="text" id="cfgScriptUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+        </label>
+      </div>
+      <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn-primary" onclick="saveSettings()">💾 Salva Impostazioni</button>
+        <button class="btn-teal" onclick="pullFromGitHub()">⬇ Scarica Dati da GitHub</button>
+        <button class="btn-outline" onclick="exportJsonFile()">📦 Esporta Backup JSON</button>
+        <label class="btn-outline" style="cursor:pointer; padding:8px 14px; border-radius:8px; font-weight:600; font-size:13px;">
+          📂 Importa JSON <input type="file" accept=".json" style="display:none;" onchange="importJsonFile(event)" />
+        </label>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- MODAL: DAY EDITOR -->
+<div class="modal-backdrop" id="dayModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="dayModalTitle">Modifica Turno</h2>
+      <div style="display:flex; gap:6px;">
+        <button class="btn-teal btn-sm" onclick="suggestCurrentDay()">✨ Suggerisci</button>
+        <button class="btn-outline btn-sm" onclick="closeModal('dayModal')">✕</button>
+      </div>
+    </div>
+    <div id="dayEventsBox" style="margin-bottom:12px;"></div>
+    <div style="margin-bottom:12px; display:flex; align-items:center; gap:8px;">
+      <span style="font-size:12px; font-weight:700; color:var(--muted);">Layout:</span>
+      <button class="btn-outline btn-sm" id="layBtn3" onclick="setEditorLayout(3)">3 turni</button>
+      <button class="btn-outline btn-sm" id="layBtn4" onclick="setEditorLayout(4)">4 turni</button>
+      <button class="btn-outline btn-sm" id="layBtn5" onclick="setEditorLayout(5)">5 turni</button>
+    </div>
+
+    <div class="form-grid" id="slotsForm"></div>
+
+    <div style="margin-top:12px; display:flex; flex-direction:column; gap:10px;">
+      <label class="field">Aggiuntivo<div class="multi-chips" id="chipsAgg"></div></label>
+      <label class="field">🧠 Cerebrali<div class="multi-chips" id="chipsCer"></div></label>
+      <label class="field">🏖️ Ferie<div class="multi-chips" id="chipsFer"></div></label>
+      <label class="field">🤒 Malattia<div class="multi-chips" id="chipsMal"></div></label>
+      <label class="field">Non in PET<div class="multi-chips" id="chipsNonPet"></div></label>
+      <label class="field">Note (es. CHIUSURA PET, FESTA)
+        <input type="text" id="edNote" />
+      </label>
+      <div style="display:flex; gap:16px; flex-wrap:wrap; font-size:12px;">
+        <label><input type="checkbox" id="chkPropCer" checked /> Propaga Cerebrali su tutta la settimana</label>
+        <label><input type="checkbox" id="chkPropNonPet" checked /> Propaga Non in PET su tutto il mese</label>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-outline" onclick="closeModal('dayModal')">Annulla</button>
+      <button class="btn-primary" onclick="saveDayModal()">💾 Salva Turno</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CALENDAR SYNC CONFIRM -->
+<div class="modal-backdrop" id="calSyncModal">
+  <div class="modal" style="max-width:480px;">
+    <div class="modal-header">
+      <h2>📅 Conferma Sincronizzazione Calendario</h2>
+      <button class="btn-outline btn-sm" onclick="closeModal('calSyncModal')">✕</button>
+    </div>
+    <p style="font-size:13px; color:var(--muted); margin-top:0;">
+      Seleziona l'intervallo di date da aggiornare su Google Calendar. I giorni fuori dall'intervallo resteranno intatti.
+    </p>
+    <div class="form-grid" style="margin-bottom:12px;">
+      <label class="field">Data Inizio <input type="date" id="syncStart" onchange="updateSyncPreview()" /></label>
+      <label class="field">Data Fine <input type="date" id="syncEnd" onchange="updateSyncPreview()" /></label>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:6px; font-size:13px; margin-bottom:12px;">
+      <label><input type="checkbox" id="syncMasterChk" checked /> Calendario Reparto (Master)</label>
+      <label><input type="checkbox" id="syncPersonalChk" checked /> Calendario Personale (RC)</label>
+    </div>
+    <div id="syncPreviewText" class="banner banner-info" style="margin-bottom:0;"></div>
+    <div class="modal-footer">
+      <button class="btn-outline" onclick="closeModal('calSyncModal')">Annulla</button>
+      <button class="btn-primary" onclick="executeCalendarSync()">✅ Conferma e Sincronizza</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const ORARI_LAYOUT = {
+  3: { ANAM1:[465,630], ANAM2:[630,810], ANAM3:[810,960], REF1:[510,750], REF2:[750,930], REF3:[930,1080] },
+  4: { ANAM1:[465,585], ANAM2:[585,705], ANAM3:[705,825], ANAM4:[825,960], REF1:[510,705], REF2:[705,825], REF3:[825,945], REF4:[945,1080] },
+  5: { ANAM1:[465,570], ANAM2:[570,675], ANAM3:[675,780], ANAM4:[780,870], ANAM5:[870,960], REF1:[510,675], REF2:[675,780], REF3:[780,870], REF4:[870,960], REF5:[960,1080] }
+};
+const NOTE_ESCLUSE_CER = new Set([
+  "CHIUSURA PET","PASQUETTA","FESTA DELLA LIBERAZIONE","PRIMO MAGGIO","FESTA DEI LAVORATORI",
+  "FESTA DELLA REPUBBLICA","2 GIUGNO","FERRAGOSTO","OGNISSANTI","FESTA","FESTIVO","PET CHIUSA",
+  "IMMACOLATA","NATALE","SANTO STEFANO","CAPODANNO","EPIFANIA","GIORNO FESTIVO"
+]);
+const KEYWORDS_TUTTI = ["FANTI","SEMINARIO","SEMINARI","AGGIORNAMENTI","MEETING","LINEE GUIDA"];
+
+let dataset = { version: 1, updatedAt: "", config: { siglaPersonale: "RC" }, staff: [], turni: [], eventiCalendario: [] };
+let currentYear = new Date().getFullYear();
+let currentMonth = new Date().getMonth(); // 0-indexed
+let statsMode = "mese";
+let dirty = false;
+
+// Editor state
+let edDate = null;
+let edOriginal = null;
+let edDraft = null;
+let edLayout = 3;
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.style.display = "none", 3600);
+}
+
+function getCfg() {
+  return {
+    repo: localStorage.getItem("pt_repo") || "raffococo/pianificazione-turni",
+    token: localStorage.getItem("pt_token") || "",
+    scriptUrl: localStorage.getItem("pt_script_url") || ""
+  };
+}
+
+function saveSettings() {
+  localStorage.setItem("pt_repo", document.getElementById("cfgRepo").value.trim());
+  localStorage.setItem("pt_token", document.getElementById("cfgToken").value.trim());
+  localStorage.setItem("pt_script_url", document.getElementById("cfgScriptUrl").value.trim());
+  document.getElementById("setupBanner").style.display = getCfg().token ? "none" : "flex";
+  toast("Impostazioni salvate nel browser!");
+}
+
+function loadSettingsUI() {
+  const c = getCfg();
+  document.getElementById("cfgRepo").value = c.repo;
+  document.getElementById("cfgToken").value = c.token;
+  document.getElementById("cfgScriptUrl").value = c.scriptUrl;
+  document.getElementById("setupBanner").style.display = c.token ? "none" : "flex";
+}
+
+async function pullFromGitHub() {
+  const { repo, token } = getCfg();
+  if (!token) { toast("Inserisci prima il GitHub Token in Impostazioni."); return; }
+  try {
+    toast("Download turni da GitHub...");
+    const resp = await fetch(`https://api.github.com/repos/${repo}/contents/data/turni.json`, {
+      headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" }
+    });
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const obj = await resp.json();
+    const raw = decodeURIComponent(escape(atob(obj.content.replace(/\n/g, ""))));
+    dataset = JSON.parse(raw);
+    localStorage.setItem("pt_cache", JSON.stringify(dataset));
+    dirty = false;
+    updateHeaderSub();
+    if (dataset.turni.length) {
+      const last = dataset.turni[dataset.turni.length - 1].data.split("-");
+      currentYear = parseInt(last[0], 10);
+      currentMonth = parseInt(last[1], 10) - 1;
+    }
+    renderAll();
+    toast(`Scaricati ${dataset.turni.length} giorni di turni!`);
+  } catch (e) {
+    toast("Errore download GitHub: " + e.message);
+  }
+}
+
+async function pushToGitHub() {
+  const { repo, token } = getCfg();
+  if (!token) { toast("Inserisci prima il GitHub Token in Impostazioni."); return; }
+  try {
+    toast("Salvataggio online su GitHub...");
+    let sha = null;
+    const getResp = await fetch(`https://api.github.com/repos/${repo}/contents/data/turni.json`, {
+      headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" }
+    });
+    if (getResp.ok) {
+      const existing = await getResp.json();
+      sha = existing.sha;
+    }
+    dataset.updatedAt = new Date().toISOString();
+    const contentB64 = btoa(unescape(encodeURIComponent(JSON.stringify(dataset, null, 2))));
+    const body = { message: "Aggiornamento turni da Web App PC", content: contentB64 };
+    if (sha) body.sha = sha;
+
+    const putResp = await fetch(`https://api.github.com/repos/${repo}/contents/data/turni.json`, {
+      method: "PUT",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: "application/vnd.github+json",
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(body)
+    });
+    if (!putResp.ok) throw new Error(`HTTP ${putResp.status}`);
+    localStorage.setItem("pt_cache", JSON.stringify(dataset));
+    dirty = false;
+    updateHeaderSub();
+    toast("✅ Dati salvati online! Ora visibili anche sull'app Android.");
+  } catch (e) {
+    toast("Errore salvataggio GitHub: " + e.message);
+  }
+}
+
+function updateHeaderSub() {
+  const el = document.getElementById("headerSub");
+  el.textContent = dirty
+    ? "⚠️ Modifiche locali non ancora salvate online"
+    : `Sincronizzato • ${dataset.turni.length} giorni • ${dataset.eventiCalendario.length} eventi/preferenze`;
+}
+
+function switchTab(name, btn) {
+  ["turni","stats","staff","settings"].forEach(t => {
+    document.getElementById("tab-" + t).style.display = t === name ? "block" : "none";
+  });
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  if (name === "stats") renderStats();
+  if (name === "staff") renderStaff();
+}
+
+function ymString() {
+  return `${currentYear}-${String(currentMonth + 1).padStart(2, "0")}`;
+}
+
+function changeMonth(delta) {
+  const d = new Date(currentYear, currentMonth + delta, 1);
+  currentYear = d.getFullYear();
+  currentMonth = d.getMonth();
+  renderAll();
+}
+
+function easterSunday(year) {
+  const a = year % 19, b = Math.floor(year / 100), c = year % 100;
+  const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+  const g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7;
+  const m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31);
+  const day = ((h + l - 7 * m + 114) % 31) + 1;
+  return new Date(year, month - 1, day, 12);
+}
+
+function italianHolidayName(dateStr) {
+  if (!dateStr) return null;
+  const [y, mo, da] = dateStr.split("-").map(Number);
+  const key = `${String(mo).padStart(2,"0")}-${String(da).padStart(2,"0")}`;
+  const fixed = {
+    "01-01": "CAPODANNO", "01-06": "EPIFANIA", "04-25": "FESTA DELLA LIBERAZIONE",
+    "05-01": "FESTA DEI LAVORATORI", "06-02": "FESTA DELLA REPUBBLICA", "08-15": "FERRAGOSTO",
+    "10-04": "SAN PETRONIO (FESTIVO)", "11-01": "OGNISSANTI", "12-08": "IMMACOLATA",
+    "12-25": "NATALE", "12-26": "SANTO STEFANO"
+  };
+  if (fixed[key]) return fixed[key];
+  const eas = easterSunday(y);
+  const easStr = eas.toISOString().slice(0, 10);
+  const mon = new Date(eas); mon.setDate(mon.getDate() + 1);
+  const monStr = mon.toISOString().slice(0, 10);
+  if (dateStr === easStr) return "PASQUA";
+  if (dateStr === monStr) return "PASQUETTA";
+  return null;
+}
+
+function isClosedNote(note, dateStr) {
+  const up = (note || "").trim().toUpperCase();
+  if (NOTE_ESCLUSE_CER.has(up) || up.includes("CHIUSURA PET")) return true;
+  if (dateStr && italianHolidayName(dateStr)) return true;
+  return false;
+}
+
+function affectedStaffForEvent(ev) {
+  const text = `${ev.titolo || ""} ${ev.descrizione || ""}`.toUpperCase();
+  const active = dataset.staff.filter(s => s.attivo);
+  const res = new Set();
+  if (KEYWORDS_TUTTI.some(k => text.includes(k))) active.forEach(s => res.add(s.sigla));
+  const years = new Set();
+  if (/\b(IV|4|4°)\s*ANNO\b/.test(text)) years.add("IV");
+  if (/\b(III|3|3°)\s*ANNO\b/.test(text)) years.add("III");
+  if (/\b(II|2|2°)\s*ANNO\b/.test(text)) years.add("II");
+  if (/\b(I|1|1°)\s*ANNO\b/.test(text)) years.add("I");
+  if (years.size) active.filter(s => years.has(s.anno)).forEach(s => res.add(s.sigla));
+  const raw = ev.titolo || "";
+  dataset.staff.forEach(m => {
+    if (m.sigla.toUpperCase() === "IV") {
+      const stripped = raw.replace(/\bIV\s*ANNO\b/gi, "");
+      if (/\bIV\b/.test(stripped)) res.add(m.sigla);
+    } else {
+      const re = new RegExp(`\\b${m.sigla.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i");
+      if (re.test(raw)) res.add(m.sigla);
+    }
+  });
+  return Array.from(res);
+}
+
+function parseMinutes(hhmm) {
+  if (!hhmm || !hhmm.includes(":")) return null;
+  const [h, m] = hhmm.split(":").map(Number);
+  return h * 60 + m;
+}
+
+function eventWindow(ev) {
+  if (!ev.tuttoIlGiorno && ev.oraInizio) {
+    const s = parseMinutes(ev.oraInizio), e = parseMinutes(ev.oraFine);
+    if (s != null && e != null && e > s) return [s, e];
+  }
+  const up = (ev.titolo || "").toUpperCase();
+  const m = (ev.titolo || "").match(/(\d{1,2})[:.](\d{2})/);
+  if (m) {
+    const h = +m[1], min = +m[2];
+    if (h >= 6 && h <= 21) return [h * 60 + min, h * 60 + min + 90];
+  }
+  if (up.includes("NO POME") || up.includes("POMERIGGIO")) return [780, 1080];
+  if (up.includes("NO MATT") || up.includes("MATTINA")) return [450, 780];
+  return null;
+}
+
+function computeStats(filterMonth, academicYearStart) {
+  let scoped = dataset.turni;
+  if (filterMonth) scoped = scoped.filter(t => t.data.startsWith(filterMonth));
+  else if (academicYearStart) {
+    const s = `${academicYearStart}-11-01`, e = `${academicYearStart + 1}-10-31`;
+    scoped = scoped.filter(t => t.data >= s && t.data <= e);
+  }
+  const matchSingle = (val, sig) => (val || "").split(/[+,]/).map(x => x.trim().toUpperCase()).includes(sig.toUpperCase());
+  const hasIn = (arr, sig) => (arr || []).some(x => x.toUpperCase() === sig.toUpperCase());
+
+  return dataset.staff.map(m => {
+    let a1=0,a2=0,a3=0,r4=0,r5=0,agg=0,cer=0,fer=0,mal=0,nonPet=false;
+    for (const t of scoped) {
+      if (matchSingle(t.anam1, m.sigla)) a1++;
+      if (matchSingle(t.anam2, m.sigla)) a2++;
+      if (matchSingle(t.anam3, m.sigla)) a3++;
+      if (matchSingle(t.ref4, m.sigla)) r4++;
+      if (matchSingle(t.ref5, m.sigla)) r5++;
+      if (hasIn(t.aggiuntivo, m.sigla)) agg++;
+      if (hasIn(t.ferie, m.sigla)) fer++;
+      const isMal = hasIn(t.malattia, m.sigla);
+      if (isMal) mal++;
+      if (hasIn(t.cerebrali, m.sigla) && !isClosedNote(t.note, t.data) && !isMal) cer++;
+      if (hasIn(t.nonInPet, m.sigla)) nonPet = true;
+    }
+    return { ...m, inPet: m.attivo && !nonPet, a1, a2, a3, r4, r5, agg, cer, fer, mal, tot: a1+a2+a3+r4+r5 };
+  });
+}
+
+function evaluateAvailability(day, fieldKey, layout) {
+  const ym = day.data.slice(0, 7);
+  const stMap = Object.fromEntries(computeStats(ym).map(s => [s.sigla, s]));
+  const dObj = new Date(day.data + "T12:00:00");
+  dObj.setDate(dObj.getDate() - 1);
+  const prevStr = dObj.toISOString().slice(0, 10);
+  const prevDay = dataset.turni.find(t => t.data === prevStr);
+  const dayEvs = dataset.eventiCalendario.filter(e => e.data === day.data);
+
+  const orari = ORARI_LAYOUT[layout] || ORARI_LAYOUT[3];
+  const anamKey = fieldKey === "REF4" ? "ANAM4" : fieldKey === "REF5" ? "ANAM5" : fieldKey;
+  const refKey = fieldKey === "ANAM1" ? "REF2" : fieldKey === "ANAM2" ? "REF3" : fieldKey === "ANAM3" ? (layout === 3 ? "REF1" : "REF4") : fieldKey === "REF4" ? (layout === 4 ? "REF1" : "REF5") : "REF1";
+  const windows = [orari[anamKey], orari[refKey]].filter(Boolean);
+
+  const others = { ANAM1: day.anam1, ANAM2: day.anam2, ANAM3: day.anam3, REF4: day.ref4, REF5: day.ref5 };
+  delete others[fieldKey];
+
+  return dataset.staff.filter(s => s.attivo).map(m => {
+    const sig = m.sigla;
+    let level = 0; // 0=ok, 1=warn, 2=blocked
+    const reasons = [];
+    if ((day.nonInPet || []).includes(sig)) { level = 2; reasons.push("Non in PET"); }
+    if ((day.ferie || []).includes(sig)) { level = 2; reasons.push("Ferie"); }
+    if ((day.malattia || []).includes(sig)) { level = 2; reasons.push("Malattia"); }
+    for (const [k, v] of Object.entries(others)) {
+      if ((v || "").split(/[+,]/).map(x => x.trim()).includes(sig)) { level = 2; reasons.push(`Già in ${k}`); }
+    }
+    for (const ev of dayEvs) {
+      const aff = affectedStaffForEvent(ev);
+      if (!aff.includes(sig)) continue;
+      const up = (ev.titolo || "").toUpperCase();
+      if (ev.sorgente === "PREFERENZE" && (up.includes(fieldKey) || up.includes(fieldKey.replace("ANAM", "ANAM ")))) {
+        reasons.push("★ " + ev.titolo);
+        continue;
+      }
+      const win = eventWindow(ev);
+      if (win) {
+        if (windows.some(w => win[0] < w[1] && w[0] < win[1])) {
+          if (level < 2) level = 1;
+          reasons.push((ev.sorgente === "PREFERENZE" ? "Pref: " : "Cal: ") + ev.titolo);
+        }
+      } else {
+        if (level < 2) level = 1;
+        reasons.push(ev.titolo);
+      }
+    }
+    if (fieldKey === "ANAM1" && prevDay && prevDay.ref5 === sig) {
+      if (level === 0) level = 1;
+      reasons.push("Ieri REF5");
+    }
+    const st = stMap[sig] || {};
+    const slotCount = fieldKey === "ANAM1" ? st.a1 : fieldKey === "ANAM2" ? st.a2 : fieldKey === "ANAM3" ? st.a3 : fieldKey === "REF4" ? st.r4 : st.r5;
+    return { sigla: sig, level, reasons, slotCount: slotCount || 0, tot: st.tot || 0 };
+  }).sort((a, b) =>
+    a.level - b.level ||
+    (b.reasons.some(r => r.startsWith("★")) ? 1 : 0) - (a.reasons.some(r => r.startsWith("★")) ? 1 : 0) ||
+    a.slotCount - b.slotCount || a.tot - b.tot || a.sigla.localeCompare(b.sigla)
+  );
+}
+
+function suggestDayObj(day, layout) {
+  if (isClosedNote(day.note, day.data)) return day;
+  const fields = layout === 5 ? ["ANAM1","ANAM2","ANAM3","REF4","REF5"] : layout === 4 ? ["ANAM1","ANAM2","ANAM3","REF4"] : ["ANAM1","ANAM2","ANAM3"];
+  const working = { ...day, anam1: "", anam2: "", anam3: "", ref4: "", ref5: "" };
+  const used = new Set();
+  const assign = (f, s) => {
+    if (f==="ANAM1") working.anam1=s; else if (f==="ANAM2") working.anam2=s;
+    else if (f==="ANAM3") working.anam3=s; else if (f==="REF4") working.ref4=s; else if (f==="REF5") working.ref5=s;
+  };
+  for (const f of fields) {
+    const avs = evaluateAvailability(working, f, layout);
+    const pick = avs.find(x => x.level < 2 && !used.has(x.sigla) && x.reasons.some(r => r.startsWith("★")))
+              || avs.find(x => x.level === 0 && !used.has(x.sigla))
+              || avs.find(x => x.level === 1 && !used.has(x.sigla));
+    if (pick) { assign(f, pick.sigla); used.add(pick.sigla); }
+  }
+  return working;
+}
+
+function renderTurni() {
+  const dLabel = new Date(currentYear, currentMonth, 1).toLocaleDateString("it-IT", { month: "long", year: "numeric" });
+  document.getElementById("monthLabel").textContent = dLabel;
+  document.getElementById("statsMonthLabel").textContent = dLabel;
+
+  const turniMap = Object.fromEntries(dataset.turni.map(t => [t.data, t]));
+  const evMap = {};
+  for (const ev of dataset.eventiCalendario) {
+    (evMap[ev.data] = evMap[ev.data] || []).push(ev);
+  }
+
+  const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+  const weeks = new Map();
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dt = new Date(currentYear, currentMonth, d, 12);
+    const dow = dt.getDay();
+    if (dow === 0 || dow === 6) continue;
+    const mon = new Date(dt);
+    mon.setDate(dt.getDate() - (dow - 1));
+    const monStr = mon.toISOString().slice(0, 10);
+    if (!weeks.has(monStr)) weeks.set(monStr, []);
+    weeks.get(monStr).push(dt);
+  }
+
+  const container = document.getElementById("weeksContainer");
+  container.innerHTML = "";
+  let wIdx = 1;
+  for (const [monStr, days] of weeks.entries()) {
+    const block = document.createElement("div");
+    block.className = "week-block";
+    block.innerHTML = `
+      <div class="week-header">
+        <h3>Settimana ${wIdx++} (dal ${monStr})</h3>
+        <div style="display:flex; gap:6px;">
+          <button class="btn-outline btn-sm" onclick="autoFillWeek('${monStr}', 3)">✨ Suggerisci (3)</button>
+          <button class="btn-outline btn-sm" onclick="autoFillWeek('${monStr}', 4)">✨ Suggerisci (4)</button>
+          <button class="btn-outline btn-sm" onclick="autoFillWeek('${monStr}', 5)">✨ Suggerisci (5)</button>
+        </div>
+      </div>
+      <div class="grid-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Giorno</th><th>Anam 1</th><th>Anam 2</th><th>Anam 3</th><th>REF 4</th><th>REF 5</th>
+              <th>Aggiuntivo</th><th>🧠 Cerebrali</th><th>Ferie / Malattia</th><th>Eventi & Preferenze</th><th>Note</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${days.map(dt => {
+              const ds = dt.toISOString().slice(0, 10);
+              const t = turniMap[ds];
+              const evs = evMap[ds] || [];
+              const autoHol = italianHolidayName(ds);
+              const closed = (t && isClosedNote(t.note, ds)) || Boolean(autoHol);
+              const noteDisplay = (t?.note || "").trim() || autoHol || "";
+              const dowLabel = dt.toLocaleDateString("it-IT", { weekday: "short" }).toUpperCase();
+              const evHtml = evs.map(e => {
+                const aff = affectedStaffForEvent(e);
+                const cls = e.sorgente === "PREFERENZE" ? "ev-pref" : "ev-cal";
+                const ic = e.sorgente === "PREFERENZE" ? "★ " : "🎓 ";
+                const tm = (!e.tuttoIlGiorno && e.oraInizio) ? e.oraInizio + " " : "";
+                const who = aff.length ? ` [${aff.length >= dataset.staff.filter(s=>s.attivo).length ? "TUTTI" : aff.join(",")}]` : "";
+                return `<span class="ev-tag ${cls}">${ic}${tm}${e.titolo}${who}</span>`;
+              }).join("");
+              return `
+                <tr class="clickable-row ${closed ? "closed-row" : ""}" onclick="openDayModal('${ds}')">
+                  <td><span class="day-badge ${closed ? "closed" : ""}">${dowLabel} ${dt.getDate()}</span></td>
+                  <td>${t?.anam1 ? `<span class="chip chip-anam">${t.anam1}</span>` : "—"}</td>
+                  <td>${t?.anam2 ? `<span class="chip chip-anam">${t.anam2}</span>` : "—"}</td>
+                  <td>${t?.anam3 ? `<span class="chip chip-anam">${t.anam3}</span>` : "—"}</td>
+                  <td>${t?.ref4 ? `<span class="chip chip-ref">${t.ref4}</span>` : "—"}</td>
+                  <td>${t?.ref5 ? `<span class="chip chip-ref">${t.ref5}</span>` : "—"}</td>
+                  <td>${(t?.aggiuntivo||[]).map(x => `<span class="chip chip-agg">${x}</span>`).join("") || "—"}</td>
+                  <td>${(t?.cerebrali||[]).map(x => `<span class="chip chip-cer">${x}</span>`).join("") || "—"}</td>
+                  <td>
+                    ${(t?.ferie||[]).map(x => `<span class="chip chip-fer">🏖️ ${x}</span>`).join("")}
+                    ${(t?.malattia||[]).map(x => `<span class="chip chip-mal">🤒 ${x}</span>`).join("")}
+                  </td>
+                  <td>${evHtml || "—"}</td>
+                  <td style="font-size:12px; color:${closed ? "var(--warn)" : "var(--muted)"}; font-weight:${closed ? 700 : 400};">${noteDisplay}</td>
+                </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>`;
+    container.appendChild(block);
+  }
+}
+
+function getOrCreateDay(ds) {
+  const existing = dataset.turni.find(t => t.data === ds);
+  if (existing) return JSON.parse(JSON.stringify(existing));
+  const ym = ds.slice(0, 7);
+  const monthNonPet = (dataset.turni.find(t => t.data.startsWith(ym) && (t.nonInPet||[]).length)?.nonInPet) || [];
+  return { data: ds, anam1:"", anam2:"", anam3:"", ref4:"", ref5:"", aggiuntivo:[], cerebrali:[], ferie:[], nonInPet:[...monthNonPet], malattia:[], note:"", ultimaModifica:"" };
+}
+
+function openDayModal(ds) {
+  edDate = ds;
+  edOriginal = dataset.turni.find(t => t.data === ds) || null;
+  edDraft = getOrCreateDay(ds);
+  edLayout = edDraft.ref5 ? 5 : edDraft.ref4 ? 4 : 3;
+  document.getElementById("dayModalTitle").textContent = `Turno ${ds}`;
+  document.getElementById("edNote").value = edDraft.note || "";
+  renderEditorContent();
+  document.getElementById("dayModal").classList.add("open");
+}
+
+function setEditorLayout(l) {
+  edLayout = l;
+  if (l < 5) edDraft.ref5 = "";
+  if (l < 4) edDraft.ref4 = "";
+  renderEditorContent();
+}
+
+function renderEditorContent() {
+  [3,4,5].forEach(l => {
+    const b = document.getElementById("layBtn" + l);
+    b.className = l === edLayout ? "btn-primary btn-sm" : "btn-outline btn-sm";
+  });
+
+  // Events box
+  const evs = dataset.eventiCalendario.filter(e => e.data === edDate);
+  const box = document.getElementById("dayEventsBox");
+  box.innerHTML = evs.length ? `<div class="banner banner-info" style="flex-direction:column; align-items:flex-start; gap:4px; margin-bottom:0;">
+    <strong>Eventi & Preferenze del giorno:</strong>
+    ${evs.map(e => `<span>${e.sorgente==="PREFERENZE"?"★":"🎓"} ${e.oraInizio||"Giorno"} ${e.titolo} [${affectedStaffForEvent(e).join(",") || "—"}]</span>`).join("")}
+  </div>` : "";
+
+  // Slot selects with traffic-light availability
+  const fields = edLayout === 5 ? ["ANAM1","ANAM2","ANAM3","REF4","REF5"] : edLayout === 4 ? ["ANAM1","ANAM2","ANAM3","REF4"] : ["ANAM1","ANAM2","ANAM3"];
+  const keyMap = { ANAM1:"anam1", ANAM2:"anam2", ANAM3:"anam3", REF4:"ref4", REF5:"ref5" };
+  const slotsDiv = document.getElementById("slotsForm");
+  slotsDiv.innerHTML = fields.map(f => {
+    const curVal = edDraft[keyMap[f]] || "";
+    const avs = evaluateAvailability(edDraft, f, edLayout);
+    const opts = [`<option value="">— Vuoto —</option>`].concat(avs.map(a => {
+      const icon = a.level === 0 ? "🟢" : a.level === 1 ? "🟡" : "🔴";
+      const extra = a.reasons.length ? ` • ${a.reasons.join(", ")}` : "";
+      return `<option value="${a.sigla}" ${curVal === a.sigla ? "selected" : ""}>${icon} ${a.sigla} (Mese: ${a.slotCount} / Tot: ${a.tot})${extra}</option>`;
+    })).join("");
+    return `<label class="field">${f}<select onchange="onSlotChange('${keyMap[f]}', this.value)">${opts}</select></label>`;
+  }).join("");
+
+  renderMultiChips("chipsAgg", "aggiuntivo");
+  renderMultiChips("chipsCer", "cerebrali");
+  renderMultiChips("chipsFer", "ferie");
+  renderMultiChips("chipsMal", "malattia");
+  renderMultiChips("chipsNonPet", "nonInPet");
+}
+
+function onSlotChange(prop, val) {
+  edDraft[prop] = val;
+  renderEditorContent();
+}
+
+function renderMultiChips(elId, prop) {
+  const el = document.getElementById(elId);
+  const active = dataset.staff.filter(s => s.attivo);
+  const sel = new Set(edDraft[prop] || []);
+  el.innerHTML = active.map(s => `
+    <span class="toggle-chip ${sel.has(s.sigla) ? "selected" : ""}" onclick="toggleMulti('${prop}', '${s.sigla}')">${s.sigla}</span>
+  `).join("");
+}
+
+function toggleMulti(prop, sig) {
+  const arr = edDraft[prop] || [];
+  edDraft[prop] = arr.includes(sig) ? arr.filter(x => x !== sig) : [...arr, sig].sort();
+  renderEditorContent();
+}
+
+function suggestCurrentDay() {
+  edDraft.note = document.getElementById("edNote").value.trim();
+  edDraft = suggestDayObj(edDraft, edLayout);
+  renderEditorContent();
+  toast("Turni suggeriti in base a preferenze, lezioni ed equità!");
+}
+
+function saveDayModal() {
+  edDraft.note = document.getElementById("edNote").value.trim();
+  const propCer = document.getElementById("chkPropCer").checked;
+  const propNonPet = document.getElementById("chkPropNonPet").checked;
+  applyDayEdit(edOriginal, edDraft, propCer, propNonPet);
+  closeModal("dayModal");
+  renderAll();
+  toast("Turno salvato! Premi 'Salva Online' per sincronizzare con l'app Android.");
+}
+
+function applyDayEdit(oldDay, edited, propCer, propNonPet) {
+  const map = new Map(dataset.turni.map(t => [t.data, t]));
+  let finalDay = { ...edited, ultimaModifica: new Date().toISOString() };
+  if (finalDay.note.trim().toUpperCase() === "CHIUSURA PET") {
+    finalDay = { ...finalDay, anam1:"", anam2:"", anam3:"", ref4:"", ref5:"", cerebrali:[] };
+  }
+  map.set(finalDay.data, finalDay);
+
+  const dt = new Date(finalDay.data + "T12:00:00");
+  if (propCer && !isClosedNote(finalDay.note, finalDay.data) && (!oldDay || JSON.stringify(oldDay.cerebrali) !== JSON.stringify(finalDay.cerebrali))) {
+    const dow = dt.getDay();
+    const mon = new Date(dt); mon.setDate(dt.getDate() - (dow === 0 ? 6 : dow - 1));
+    for (let i = 0; i < 5; i++) {
+      const d = new Date(mon); d.setDate(mon.getDate() + i);
+      const ds = d.toISOString().slice(0, 10);
+      if (ds === finalDay.data) continue;
+      const ex = map.get(ds) || { data: ds, anam1:"", anam2:"", anam3:"", ref4:"", ref5:"", aggiuntivo:[], cerebrali:[], ferie:[], nonInPet: finalDay.nonInPet, malattia:[], note:"" };
+      if (!isClosedNote(ex.note, ds)) map.set(ds, { ...ex, cerebrali: [...finalDay.cerebrali], ultimaModifica: new Date().toISOString() });
+    }
+  }
+  if (propNonPet && (!oldDay || JSON.stringify(oldDay.nonInPet) !== JSON.stringify(finalDay.nonInPet))) {
+    const ym = finalDay.data.slice(0, 7);
+    for (const [k, v] of map.entries()) {
+      if (k.startsWith(ym) && k !== finalDay.data) map.set(k, { ...v, nonInPet: [...finalDay.nonInPet] });
+    }
+  }
+  dataset.turni = Array.from(map.values()).sort((a, b) => a.data.localeCompare(b.data));
+  localStorage.setItem("pt_cache", JSON.stringify(dataset));
+  dirty = true;
+  updateHeaderSub();
+}
+
+function autoFillWeek(monStr, layout) {
+  const mon = new Date(monStr + "T12:00:00");
+  for (let i = 0; i < 5; i++) {
+    const d = new Date(mon); d.setDate(mon.getDate() + i);
+    const ds = d.toISOString().slice(0, 10);
+    const ex = getOrCreateDay(ds);
+    if (isClosedNote(ex.note, ds)) continue;
+    const sug = suggestDayObj(ex, layout);
+    applyDayEdit(ex, sug, false, false);
+  }
+  renderAll();
+  toast(`Settimana dal ${monStr} compilata (Layout ${layout})!`);
+}
+
+function setStatsMode(m) {
+  statsMode = m;
+  document.getElementById("stModeMese").className = m==="mese" ? "btn-primary btn-sm" : "btn-outline btn-sm";
+  document.getElementById("stModeGlob").className = m==="globale" ? "btn-primary btn-sm" : "btn-outline btn-sm";
+  document.getElementById("stModeAnno").className = m==="anno" ? "btn-primary btn-sm" : "btn-outline btn-sm";
+  document.getElementById("statsMonthNav").style.display = m==="mese" ? "flex" : "none";
+  renderStats();
+}
+
+function renderStats() {
+  const onlyPet = document.getElementById("chkOnlyInPet").checked;
+  const acStart = (currentMonth + 1) >= 11 ? currentYear : currentYear - 1;
+  let rows = statsMode === "mese" ? computeStats(ymString()) : statsMode === "globale" ? computeStats(null) : computeStats(null, acStart);
+  if (statsMode === "mese" && onlyPet) rows = rows.filter(r => r.inPet);
+  else rows = rows.filter(r => r.attivo || r.tot > 0 || r.cer > 0 || r.fer > 0);
+  rows.sort((a, b) => b.tot - a.tot || a.sigla.localeCompare(b.sigla));
+
+  const avg = rows.length ? rows.reduce((s, r) => s + r.tot, 0) / rows.length : 0;
+  const maxTot = Math.max(1, ...rows.map(r => r.tot));
+
+  document.getElementById("statsTable").innerHTML = `
+    <thead>
+      <tr>
+        <th>Sigla</th><th>Medico</th><th>Anno</th>
+        <th>Anam1</th><th>Anam2</th><th>Anam3</th><th>REF4</th><th>REF5</th>
+        <th>Aggiuntivo</th><th>🧠 Cer</th><th>🏖️ Ferie</th><th>🤒 Malattia</th>
+        <th>Totale</th><th>Equità (media ${avg.toFixed(1)})</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${rows.map(r => {
+        const delta = r.tot - avg;
+        const pct = Math.round((r.tot / maxTot) * 100);
+        const col = delta >= 1.5 ? "var(--ref)" : delta <= -1.5 ? "var(--ferie)" : "var(--muted)";
+        return `<tr>
+          <td><strong>${r.sigla}</strong></td>
+          <td>${r.nomeCompleto}</td>
+          <td>${r.anno}</td>
+          <td>${r.a1}</td><td>${r.a2}</td><td>${r.a3}</td><td>${r.r4}</td><td>${r.r5}</td>
+          <td>${r.agg}</td><td>${r.cer}</td><td>${r.fer}</td><td>${r.mal}</td>
+          <td><strong>${r.tot}</strong></td>
+          <td>
+            <div class="equity-bar-bg"><div class="equity-bar-fill" style="width:${pct}%"></div></div>
+            <span style="font-size:11px; font-weight:700; color:${col}; margin-left:6px;">${delta >= 0 ? "+" : ""}${delta.toFixed(1)}</span>
+          </td>
+        </tr>`;
+      }).join("")}
+    </tbody>`;
+}
+
+function exportStatsCsv() {
+  const rows = computeStats(statsMode === "mese" ? ymString() : null);
+  const header = "Sigla,Nome,Anno,Anam1,Anam2,Anam3,REF4,REF5,Aggiuntivo,Cerebrali,Ferie,Malattia,Totale\n";
+  const body = rows.map(r => [r.sigla, `"${r.nomeCompleto}"`, r.anno, r.a1, r.a2, r.a3, r.r4, r.r5, r.agg, r.cer, r.fer, r.mal, r.tot].join(",")).join("\n");
+  const blob = new Blob([header + body], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `statistiche_turni_${statsMode}_${ymString()}.csv`;
+  a.click();
+}
+
+function renderStaff() {
+  const sorted = [...dataset.staff].sort((a,b) => (b.attivo - a.attivo) || a.anno.localeCompare(b.anno) || a.sigla.localeCompare(b.sigla));
+  document.getElementById("staffTable").innerHTML = `
+    <thead><tr><th>Sigla</th><th>Nome Completo</th><th>Anno Specializzazione</th><th>Attivo</th></tr></thead>
+    <tbody>
+      ${sorted.map(m => `<tr>
+        <td><strong>${m.sigla}</strong></td>
+        <td>${m.nomeCompleto}</td>
+        <td>
+          <select onchange="updateStaffYear('${m.sigla}', this.value)">
+            ${["I","II","III","IV","Altro"].map(y => `<option value="${y}" ${m.anno===y?"selected":""}>${y}</option>`).join("")}
+          </select>
+        </td>
+        <td><input type="checkbox" ${m.attivo?"checked":""} onchange="toggleStaffActive('${m.sigla}')" /></td>
+      </tr>`).join("")}
+    </tbody>`;
+}
+
+function updateStaffYear(sig, y) {
+  dataset.staff = dataset.staff.map(s => s.sigla === sig ? { ...s, anno: y } : s);
+  dirty = true; updateHeaderSub(); renderAll();
+}
+function toggleStaffActive(sig) {
+  dataset.staff = dataset.staff.map(s => s.sigla === sig ? { ...s, attivo: !s.attivo } : s);
+  dirty = true; updateHeaderSub(); renderStaff();
+}
+function addStaffPrompt() {
+  const sigla = prompt("Sigla del medico (es. AB):");
+  if (!sigla) return;
+  const nome = prompt("Nome e Cognome:") || sigla;
+  const anno = prompt("Anno (I, II, III, IV, Altro):", "I") || "I";
+  dataset.staff.push({ sigla: sigla.trim(), nomeCompleto: nome.trim(), attivo: true, anno: anno.trim() });
+  dirty = true; updateHeaderSub(); renderStaff();
+}
+
+// Calendar Sync (Apps Script Web App)
+function openCalSyncModal() {
+  const today = new Date().toISOString().slice(0, 10);
+  const first = `${currentYear}-${String(currentMonth + 1).padStart(2, "0")}-01`;
+  const lastD = new Date(currentYear, currentMonth + 1, 0).getDate();
+  const last = `${currentYear}-${String(currentMonth + 1).padStart(2, "0")}-${String(lastD).padStart(2, "0")}`;
+  document.getElementById("syncStart").value = first > today ? first : today;
+  document.getElementById("syncEnd").value = last;
+  updateSyncPreview();
+  document.getElementById("calSyncModal").classList.add("open");
+}
+
+function updateSyncPreview() {
+  const s = document.getElementById("syncStart").value;
+  const e = document.getElementById("syncEnd").value;
+  const count = dataset.turni.filter(t => t.data >= s && t.data <= e).length;
+  document.getElementById("syncPreviewText").textContent = `Verranno sincronizzati ${count} giorni compresi tra ${s} e ${e}.`;
+}
+
+async function executeCalendarSync() {
+  const { scriptUrl } = getCfg();
+  if (!scriptUrl) {
+    toast("Imposta prima l'URL della Web App Google Apps Script in Impostazioni.");
+    return;
+  }
+  const startDate = document.getElementById("syncStart").value;
+  const endDate = document.getElementById("syncEnd").value;
+  const syncMaster = document.getElementById("syncMasterChk").checked;
+  const syncPersonal = document.getElementById("syncPersonalChk").checked;
+  const scoped = dataset.turni.filter(t => t.data >= startDate && t.data <= endDate);
+
+  closeModal("calSyncModal");
+  toast("Sincronizzazione Google Calendar in corso...");
+  try {
+    const resp = await fetch(scriptUrl, {
+      method: "POST",
+      body: JSON.stringify({ action: "sync", startDate, endDate, syncMaster, syncPersonal, turni: scoped })
+    });
+    const res = await resp.json();
+    toast(res.ok ? ("✅ " + res.message) : ("Errore: " + res.error));
+  } catch (e) {
+    toast("Richiesta inviata a Google Calendar (controlla il calendario se CORS blocca la lettura della risposta).");
+  }
+}
+
+async function refreshLiveEvents() {
+  const { scriptUrl } = getCfg();
+  if (!scriptUrl) {
+    toast("Imposta prima l'URL della Web App Google Apps Script in Impostazioni.");
+    return;
+  }
+  const start = `${currentYear}-${String(currentMonth + 1).padStart(2, "0")}-01`;
+  const lastD = new Date(currentYear, currentMonth + 1, 0).getDate();
+  const end = `${currentYear}-${String(currentMonth + 1).padStart(2, "0")}-${String(lastD).padStart(2, "0")}`;
+  toast("Lettura preferenze ed eventi dal Calendario...");
+  try {
+    const resp = await fetch(`${scriptUrl}?action=events&start=${start}&end=${end}`);
+    const data = await resp.json();
+    if (!data.ok) throw new Error(data.error);
+    const kept = dataset.eventiCalendario.filter(e => e.data < start || e.data > end);
+    dataset.eventiCalendario = [...kept, ...(data.eventiCalendario || [])];
+    localStorage.setItem("pt_cache", JSON.stringify(dataset));
+    dirty = true;
+    renderAll();
+    toast(`Aggiornati ${(data.eventiCalendario||[]).length} eventi/preferenze!`);
+  } catch (e) {
+    toast("Errore lettura eventi: " + e.message);
+  }
+}
+
+function exportJsonFile() {
+  const blob = new Blob([JSON.stringify(dataset, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "turni_backup.json";
+  a.click();
+}
+function importJsonFile(ev) {
+  const f = ev.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      dataset = JSON.parse(r.result);
+      localStorage.setItem("pt_cache", JSON.stringify(dataset));
+      dirty = true;
+      renderAll();
+      toast("Backup JSON importato!");
+    } catch (e) { toast("JSON non valido"); }
+  };
+  r.readAsText(f);
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+function renderAll() {
+  renderTurni();
+  renderStats();
+  renderStaff();
+  updateHeaderSub();
+}
+
+// Init
+loadSettingsUI();
+const cached = localStorage.getItem("pt_cache");
+if (cached) {
+  try {
+    dataset = JSON.parse(cached);
+    if (dataset.turni.length) {
+      const last = dataset.turni[dataset.turni.length - 1].data.split("-");
+      currentYear = parseInt(last[0], 10);
+      currentMonth = parseInt(last[1], 10) - 1;
+    }
+  } catch {}
+}
+renderAll();
+if (getCfg().token) pullFromGitHub();
+</script>
+</body>
+</html>
