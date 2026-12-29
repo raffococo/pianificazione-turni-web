@@ -278,11 +278,35 @@
       border-left: 3px solid transparent;
       box-shadow: 0 1px 3px rgba(0,0,0,0.08);
     }
-    .tl-anam { background: rgba(37,99,235,0.16); color: #1e3a8a; border-left-color: var(--anam); left: 2px; right: 50%; }
-    .tl-ref  { background: rgba(220,38,38,0.15); color: #7f1d1d; border-left-color: var(--ref); left: 51%; right: 2px; }
+    .tl-anam { background: rgba(37,99,235,0.15); color: #1e3a8a; border-left-color: var(--anam); left: 2px; right: 51%; }
+    .tl-ref  { background: rgba(220,38,38,0.14); color: #7f1d1d; border-left-color: var(--ref); left: 51%; right: 2px; }
+    .timeline-wrap.has-timed-ev .tl-anam { left: 2px; right: 66%; }
+    .timeline-wrap.has-timed-ev .tl-ref  { left: 35%; right: 33%; }
+    .timeline-wrap.has-timed-ev .tl-cal  { left: 68%; right: 2px; }
+    .timeline-wrap.has-timed-ev .tl-pref { left: 68%; right: 2px; }
     .tl-cal  { background: rgba(245,158,11,0.22); color: #78350f; border-left-color: var(--cer); z-index: 3; }
     .tl-pref { background: rgba(124,58,237,0.18); color: #4c1d95; border-left-color: var(--pref); z-index: 4; }
     .tl-block.highlighted { outline: 2px solid var(--teal); z-index: 5; font-weight: 700; }
+
+    .editor-slot-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--anam);
+      border-radius: 10px;
+      background: var(--bg);
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .editor-slot-row.late  { border-left-color: var(--ref); }
+    .editor-slot-row.split { border-left-color: var(--teal); }
+    .editor-slot-info { display: flex; flex-direction: column; gap: 3px; min-width: 220px; flex: 1; }
+    .editor-slot-badges { display: flex; gap: 6px; flex-wrap: wrap; font-size: 11.5px; }
+    .editor-slot-ctrl { display: flex; align-items: center; gap: 6px; min-width: 220px; flex: 1; }
+    .editor-slot-ctrl select { width: 100%; }
 
     .week-summary-card {
       background: var(--surface);
@@ -638,7 +662,7 @@
       <button class="btn-outline btn-sm" onclick="swapEditorSlots()">Inverti</button>
     </div>
 
-    <div class="form-grid" id="slotsForm"></div>
+    <div id="slotsForm"></div>
 
     <div style="margin-top:12px; display:flex; flex-direction:column; gap:10px;">
       <label class="field">Aggiuntivo<div class="multi-chips" id="chipsAgg"></div></label>
@@ -752,25 +776,25 @@ const ORARI_LAYOUT = {
   5: { ANAM1:[465,570], ANAM2:[570,675], ANAM3:[675,780], ANAM4:[780,870], ANAM5:[870,960], REF1:[510,675], REF2:[675,780], REF3:[780,870], REF4:[870,960], REF5:[960,1080] }
 };
 
-// Real paired calendar schedules per layout (human-intuitive!)
+// Real paired calendar schedules per layout with full start-end times for BOTH Anam and REF
 const PAIRED_SLOTS = {
   3: [
-    { key:"ANAM1", prop:"anam1", span:"🌅 07:45–15:30", detail:"Anam1 (07:45) + REF2 (12:30)", style:"early" },
-    { key:"ANAM2", prop:"anam2", span:"🌆 10:30–18:00", detail:"Anam2 (10:30) + REF3 (15:30)", style:"late"  },
-    { key:"ANAM3", prop:"anam3", span:"💉 08:30–16:00", detail:"REF1 (08:30) + Anam3 (13:30)", style:"split" }
+    { key:"ANAM1", prop:"anam1", span:"🌅 07:45–15:30", anamTime:"Anam1 07:45–10:30", refTime:"REF2 12:30–15:30", detail:"Anam1 07:45–10:30 • REF2 12:30–15:30", style:"early" },
+    { key:"ANAM2", prop:"anam2", span:"🌆 10:30–18:00", anamTime:"Anam2 10:30–13:30", refTime:"REF3 15:30–18:00", detail:"Anam2 10:30–13:30 • REF3 15:30–18:00", style:"late"  },
+    { key:"ANAM3", prop:"anam3", span:"💉 08:30–16:00", anamTime:"Anam3 13:30–16:00", refTime:"REF1 08:30–12:30", detail:"REF1 08:30–12:30 • Anam3 13:30–16:00", style:"split" }
   ],
   4: [
-    { key:"ANAM1", prop:"anam1", span:"🌅 07:45–13:45", detail:"Anam1 (07:45) + REF2 (11:45)", style:"early" },
-    { key:"ANAM2", prop:"anam2", span:"☀️ 09:45–15:45", detail:"Anam2 (09:45) + REF3 (13:45)", style:"early" },
-    { key:"ANAM3", prop:"anam3", span:"🌆 11:45–18:00", detail:"Anam3 (11:45) + REF4 (15:45)", style:"late"  },
-    { key:"REF4",  prop:"ref4",  span:"💉 08:30–16:00", detail:"REF1 (08:30) + Anam4 (13:45)", style:"split" }
+    { key:"ANAM1", prop:"anam1", span:"🌅 07:45–13:45", anamTime:"Anam1 07:45–09:45", refTime:"REF2 11:45–13:45", detail:"Anam1 07:45–09:45 • REF2 11:45–13:45", style:"early" },
+    { key:"ANAM2", prop:"anam2", span:"☀️ 09:45–15:45", anamTime:"Anam2 09:45–11:45", refTime:"REF3 13:45–15:45", detail:"Anam2 09:45–11:45 • REF3 13:45–15:45", style:"early" },
+    { key:"ANAM3", prop:"anam3", span:"🌆 11:45–18:00", anamTime:"Anam3 11:45–13:45", refTime:"REF4 15:45–18:00", detail:"Anam3 11:45–13:45 • REF4 15:45–18:00", style:"late"  },
+    { key:"REF4",  prop:"ref4",  span:"💉 08:30–16:00", anamTime:"Anam4 13:45–16:00", refTime:"REF1 08:30–11:45", detail:"REF1 08:30–11:45 • Anam4 13:45–16:00", style:"split" }
   ],
   5: [
-    { key:"ANAM1", prop:"anam1", span:"🌅 07:45–13:00", detail:"Anam1 (07:45) + REF2 (11:15)", style:"early" },
-    { key:"ANAM2", prop:"anam2", span:"☀️ 09:30–14:30", detail:"Anam2 (09:30) + REF3 (13:00)", style:"early" },
-    { key:"ANAM3", prop:"anam3", span:"🌤️ 11:15–16:00", detail:"Anam3 (11:15) + REF4 (14:30)", style:"early" },
-    { key:"REF4",  prop:"ref4",  span:"🌆 13:00–18:00", detail:"Anam4 (13:00) + REF5 (16:00)", style:"late"  },
-    { key:"REF5",  prop:"ref5",  span:"💉 08:30–16:00", detail:"REF1 (08:30) + Anam5 (14:30)", style:"split" }
+    { key:"ANAM1", prop:"anam1", span:"🌅 07:45–13:00", anamTime:"Anam1 07:45–09:30", refTime:"REF2 11:15–13:00", detail:"Anam1 07:45–09:30 • REF2 11:15–13:00", style:"early" },
+    { key:"ANAM2", prop:"anam2", span:"☀️ 09:30–14:30", anamTime:"Anam2 09:30–11:15", refTime:"REF3 13:00–14:30", detail:"Anam2 09:30–11:15 • REF3 13:00–14:30", style:"early" },
+    { key:"ANAM3", prop:"anam3", span:"🌤️ 11:15–16:00", anamTime:"Anam3 11:15–13:00", refTime:"REF4 14:30–16:00", detail:"Anam3 11:15–13:00 • REF4 14:30–16:00", style:"early" },
+    { key:"REF4",  prop:"ref4",  span:"🌆 13:00–18:00", anamTime:"Anam4 13:00–14:30", refTime:"REF5 16:00–18:00", detail:"Anam4 13:00–14:30 • REF5 16:00–18:00", style:"late"  },
+    { key:"REF5",  prop:"ref5",  span:"💉 08:30–16:00", anamTime:"Anam5 14:30–16:00", refTime:"REF1 08:30–11:15", detail:"REF1 08:30–11:15 • Anam5 14:30–16:00", style:"split" }
   ]
 };
 
@@ -1323,16 +1347,19 @@ function buildTimelineHtml(t, evs, layout) {
     </div>`;
   }
 
-  for (const ev of evs) {
-    const win = eventWindow(ev);
-    if (!win) continue;
-    const [s, e] = win;
+  // Only plot genuinely timed events (skip all-day events like "LP pomeriggio" which are already in the top banner!)
+  const timedEvs = evs.filter(ev => !ev.tuttoIlGiorno && ev.oraInizio && ev.oraFine);
+  for (const ev of timedEvs) {
+    const s = parseMinutes(ev.oraInizio), e = parseMinutes(ev.oraFine);
+    if (s == null || e == null || e <= s) continue;
     const isPref = ev.sorgente === "PREFERENZE";
-    blocks += `<div class="tl-block ${isPref ? "tl-pref" : "tl-cal"}" style="top:${toTop(Math.max(s, startMin))}px; height:${toH(Math.max(s, startMin), Math.min(e, 1080))}px;">
-      <strong>${isPref ? "★" : "🎓"} ${ev.titolo}</strong>
+    const sClamped = Math.max(s, startMin), eClamped = Math.min(e, 1080);
+    if (eClamped <= sClamped) continue;
+    blocks += `<div class="tl-block ${isPref ? "tl-pref" : "tl-cal"}" style="top:${toTop(sClamped)}px; height:${toH(sClamped, eClamped)}px;" title="${ev.titolo} (${ev.oraInizio}–${ev.oraFine})">
+      <strong>${isPref ? "★" : "🎓"} ${ev.titolo}</strong><br/><span>${ev.oraInizio}–${ev.oraFine}</span>
     </div>`;
   }
-  return `<div class="timeline-wrap">${blocks}</div>`;
+  return `<div class="timeline-wrap ${timedEvs.length ? "has-timed-ev" : ""}">${blocks}</div>`;
 }
 
 function renderWeekBoard() {
@@ -1591,7 +1618,7 @@ function renderEditorContent() {
   if (pairs.some(p => p.prop === prevB)) sB.value = prevB;
   else if (pairs.length > 1) sB.value = pairs[1].prop;
 
-  // Render Paired Shift dropdowns with traffic-light availability + Lock 🔒 toggle
+  // Render clean 1-column Paired Shift rows with explicit Anam & REF start-end times + Lock 🔒
   document.getElementById("slotsForm").innerHTML = pairs.map(p => {
     const curVal = edDraft[p.prop] || "";
     const isLck = edLocked.has(p.key);
@@ -1603,13 +1630,19 @@ function renderEditorContent() {
       const extra = a.reasons.length ? ` • ${a.reasons.join(", ")}` : "";
       return `<option value="${a.sigla}" ${isSelected ? "selected" : ""} ${isBlocked ? "disabled" : ""}>${icon} ${a.sigla} (Mese: ${a.slotCount} / Tot: ${a.tot})${extra}</option>`;
     })).join("");
-    return `<label class="field">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <span>${p.span} <span style="font-weight:400; font-size:11px;">${p.detail}</span></span>
-        <button type="button" class="btn-outline btn-sm" style="padding:2px 6px; font-size:11px; ${isLck ? "background:#fef3c7; border-color:#d97706;" : ""}" onclick="toggleSlotLock('${p.key}')" title="Blocca slot durante Suggerisci">${isLck ? "🔒" : "🔓"}</button>
+    return `<div class="editor-slot-row ${p.style}">
+      <div class="editor-slot-info">
+        <strong style="font-size:13px; color:var(--text);">${p.span}</strong>
+        <div class="editor-slot-badges">
+          <span class="chip chip-anam">🧑‍⚕️ ${p.anamTime}</span>
+          <span class="chip chip-ref">🖥️ ${p.refTime}</span>
+        </div>
       </div>
-      <select onchange="onSlotChange('${p.prop}', this.value)">${opts}</select>
-    </label>`;
+      <div class="editor-slot-ctrl">
+        <select onchange="onSlotChange('${p.prop}', this.value)">${opts}</select>
+        <button type="button" class="btn-outline btn-sm" style="padding:7px 9px; ${isLck ? "background:#fef3c7; border-color:#d97706;" : ""}" onclick="toggleSlotLock('${p.key}')" title="Blocca slot durante Suggerisci">${isLck ? "🔒" : "🔓"}</button>
+      </div>
+    </div>`;
   }).join("");
 
   renderMultiChips("chipsAgg", "aggiuntivo");
