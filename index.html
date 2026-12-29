@@ -1418,12 +1418,17 @@ function renderWeekBoard() {
           const doc = t ? (t[p.prop] || "") : "";
           const isHl = highlightDoc && doc.toUpperCase() === highlightDoc.toUpperCase();
           const cReasons = conflicts[p.key] || [];
+          const anamRange = p.anamTime.replace(/^Anam\d+\s*/, "");
+          const refRange = p.refTime.replace(/^REF\d+\s*/, "");
+          const subLines = p.style === "split"
+            ? `<span style="color:var(--ref);"><strong>R:</strong> ${refRange}</span> &nbsp; <span style="color:var(--anam);"><strong>A:</strong> ${anamRange}</span>`
+            : `<span style="color:var(--anam);"><strong>A:</strong> ${anamRange}</span> &nbsp; <span style="color:var(--ref);"><strong>R:</strong> ${refRange}</span>`;
           return `<div class="pair-card ${p.style} ${isHl ? "highlighted" : ""} ${cReasons.length ? "conflict" : ""}">
             <div class="pair-top">
               <span class="pair-time">${p.span}</span>
               <span class="pair-doc ${doc ? "" : "empty"}">${doc || "—"}</span>
             </div>
-            <div class="pair-sub">${p.detail}</div>
+            <div class="pair-sub">${subLines}</div>
             ${cReasons.length ? `<div class="pair-warn">⚠️ ${cReasons.join(" • ")}</div>` : ""}
           </div>`;
         }).join("");
@@ -1552,10 +1557,14 @@ function renderMonthTables() {
                 const isHl = highlightDoc && doc.toUpperCase() === highlightDoc.toUpperCase();
                 const hasConf = (conflicts[p.key] || []).length > 0;
                 const chipCls = p.style === "late" ? "chip-ref" : p.style === "split" ? "chip-agg" : "chip-anam";
-                const shortSpan = p.span.replace(/^[^\d]+/, "");
-                return `<div title="${p.detail}" style="display:inline-flex; flex-direction:column; align-items:flex-start; gap:1px; padding:3px 6px; border-radius:7px; ${isHl ? "background:#ccfbf1; outline:2px solid var(--teal);" : hasConf ? "background:#fef2f2; outline:1px solid #fca5a5;" : ""}">
-                  <span class="chip ${chipCls}" style="margin:0;">${hasConf ? "⚠️ " : ""}${doc}</span>
-                  <span style="font-size:10px; color:var(--muted); white-space:nowrap;">${shortSpan}</span>
+                const anamRange = p.anamTime.replace(/^Anam\d+\s*/, "");
+                const refRange = p.refTime.replace(/^REF\d+\s*/, "");
+                const lines = p.style === "split"
+                  ? `<span style="font-size:10px; color:var(--ref); white-space:nowrap;"><strong>R:</strong> ${refRange}</span><span style="font-size:10px; color:var(--anam); white-space:nowrap;"><strong>A:</strong> ${anamRange}</span>`
+                  : `<span style="font-size:10px; color:var(--anam); white-space:nowrap;"><strong>A:</strong> ${anamRange}</span><span style="font-size:10px; color:var(--ref); white-space:nowrap;"><strong>R:</strong> ${refRange}</span>`;
+                return `<div title="${p.detail}" style="display:inline-flex; flex-direction:column; align-items:flex-start; gap:1px; padding:4px 7px; border-radius:7px; ${isHl ? "background:#ccfbf1; outline:2px solid var(--teal);" : hasConf ? "background:#fef2f2; outline:1px solid #fca5a5;" : ""}">
+                  <span class="chip ${chipCls}" style="margin:0 0 2px 0;">${hasConf ? "⚠️ " : ""}${doc}</span>
+                  ${lines}
                 </div>`;
               };
 
