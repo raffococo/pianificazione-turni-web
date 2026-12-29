@@ -36,7 +36,7 @@
     header {
       background: linear-gradient(135deg, var(--primary), var(--teal));
       color: #fff;
-      padding: 14px 24px;
+      padding: 12px 22px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -50,7 +50,7 @@
     .brand { display: flex; align-items: center; gap: 12px; }
     .brand img { width: 38px; height: 38px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.25); }
     .brand h1 { margin: 0; font-size: 18px; font-weight: 700; }
-    .brand small { opacity: 0.85; font-size: 12px; display: block; }
+    .brand small { opacity: 0.88; font-size: 12px; display: block; }
     .top-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     button {
       font-family: inherit;
@@ -74,13 +74,14 @@
     .btn-teal:hover { filter: brightness(1.1); }
     .btn-outline { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
     .btn-outline:hover { background: var(--surface-2); }
+    .btn-danger { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
     .btn-sm { padding: 5px 10px; font-size: 12px; }
 
     nav.tabs {
       display: flex;
       gap: 4px;
       background: var(--surface);
-      padding: 8px 24px;
+      padding: 8px 22px;
       border-bottom: 1px solid var(--border);
       overflow-x: auto;
     }
@@ -93,12 +94,25 @@
     }
     .tab-btn.active { background: var(--primary-light); color: var(--primary); }
 
-    main { max-width: 1320px; margin: 20px auto; padding: 0 20px 60px; }
+    main { max-width: 1400px; margin: 18px auto; padding: 0 18px 60px; }
+
+    /* Auth Card */
+    .auth-wrap {
+      max-width: 420px;
+      margin: 48px auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.1);
+    }
+    .auth-wrap h2 { margin: 0 0 6px; font-size: 20px; color: var(--primary); }
+    .auth-wrap p { margin: 0 0 18px; font-size: 13px; color: var(--muted); }
 
     .banner {
       padding: 12px 16px;
       border-radius: var(--radius);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       font-size: 13px;
       display: flex;
       justify-content: space-between;
@@ -107,9 +121,8 @@
     }
     .banner-info { background: #e0f2fe; color: #075985; border: 1px solid #bae6fd; }
     .banner-warn { background: #ffedd5; color: #9a3412; border: 1px solid #fed7aa; }
-    .banner-ok   { background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
 
-    .month-bar {
+    .toolbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -122,8 +135,106 @@
       flex-wrap: wrap;
       gap: 10px;
     }
-    .month-nav { display: flex; align-items: center; gap: 12px; }
-    .month-title { font-size: 18px; font-weight: 700; min-width: 180px; text-align: center; text-transform: capitalize; }
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-2);
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .segmented button {
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 12px;
+    }
+    .segmented button.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+    .nav-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .nav-title { font-size: 16px; font-weight: 700; min-width: 190px; text-align: center; text-transform: capitalize; }
+
+    /* Weekly 5-column Board (Mon-Fri) */
+    .week-board {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+      overflow-x: auto;
+    }
+    @media (max-width: 1120px) {
+      .week-board { grid-template-columns: repeat(5, minmax(220px, 1fr)); padding-bottom: 6px; }
+    }
+    .day-col {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+      overflow: hidden;
+    }
+    .day-col:hover { transform: translateY(-2px); border-color: var(--primary); }
+    .day-col.closed { background: #fff7ed; border-color: #fed7aa; }
+    .day-col.today { border: 2px solid var(--teal); }
+    .day-col-hdr {
+      padding: 10px 12px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .day-col.closed .day-col-hdr { background: #ffedd5; }
+    .day-col-body { padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .slot-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: var(--bg);
+      font-size: 12px;
+    }
+    .slot-line .lbl { font-weight: 700; font-size: 11px; color: var(--muted); }
+    .slot-line.anam { border-left: 3px solid var(--anam); }
+    .slot-line.ref  { border-left: 3px solid var(--ref); }
+    .slot-line .val { font-weight: 700; color: var(--text); }
+    .slot-line .val.empty { color: #cbd5e1; font-weight: 400; }
+
+    .week-summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+    .week-summary-card h3 { margin: 0 0 10px; font-size: 14px; color: var(--primary); }
+    .week-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .week-doc-pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .week-doc-pill strong { color: var(--primary); }
+    .week-doc-pill .cnt {
+      background: var(--primary);
+      color: #fff;
+      border-radius: 6px;
+      padding: 1px 6px;
+      font-weight: 700;
+      font-size: 11px;
+    }
 
     .week-block { margin-bottom: 22px; }
     .week-header {
@@ -143,7 +254,7 @@
       box-shadow: var(--shadow);
     }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 10px 10px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th, td { padding: 10px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
     th { background: var(--surface-2); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); white-space: nowrap; }
     tr:last-child td { border-bottom: none; }
     tr.closed-row { background: #fff7ed; }
@@ -180,8 +291,8 @@
     .ev-tag {
       display: block;
       font-size: 11px;
-      padding: 2px 6px;
-      border-radius: 5px;
+      padding: 3px 7px;
+      border-radius: 6px;
       margin-bottom: 3px;
       font-weight: 500;
     }
@@ -201,7 +312,6 @@
     .equity-bar-bg { width: 120px; height: 8px; background: var(--surface-2); border-radius: 4px; overflow: hidden; display: inline-block; vertical-align: middle; }
     .equity-bar-fill { height: 100%; background: var(--primary); border-radius: 4px; }
 
-    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -228,8 +338,8 @@
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
     label.field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--muted); }
-    input[type="text"], input[type="password"], input[type="date"], select {
-      padding: 8px 10px;
+    input[type="text"], input[type="email"], input[type="password"], input[type="date"], select {
+      padding: 9px 11px;
       border: 1px solid var(--border);
       border-radius: 8px;
       font-size: 13px;
@@ -271,110 +381,133 @@
     <img src="icon.png" alt="Icon" onerror="this.style.display='none'" />
     <div>
       <h1>Pianificazione Turni — PET</h1>
-      <small id="headerSub">Web App PC sincronizzata con App Android</small>
+      <small id="headerSub">Accedi con Email e Password</small>
     </div>
   </div>
-  <div class="top-actions">
-    <button class="btn-white" onclick="pullFromGitHub()">⬇ Scarica Online</button>
-    <button class="btn-white" onclick="pushToGitHub()" id="btnPush">⬆ Salva Online</button>
+  <div class="top-actions" id="headerActions" style="display:none;">
+    <button class="btn-white" onclick="pullFromCloud()">⬇ Aggiorna</button>
+    <button class="btn-white" onclick="pushToCloud()" id="btnPush">⬆ Salva Online</button>
     <button class="btn-white" onclick="refreshLiveEvents()">🔄 Leggi Preferenze</button>
     <button class="btn-white" onclick="openCalSyncModal()">📅 Sincronizza Calendario</button>
+    <button class="btn-white" onclick="logout()">Esci</button>
   </div>
 </header>
 
-<nav class="tabs">
-  <button class="tab-btn active" onclick="switchTab('turni', this)">📅 Griglia Turni</button>
-  <button class="tab-btn" onclick="switchTab('stats', this)">📊 Statistiche</button>
-  <button class="tab-btn" onclick="switchTab('staff', this)">👥 Staff & Anni</button>
-  <button class="tab-btn" onclick="switchTab('settings', this)">⚙️ Impostazioni</button>
-</nav>
-
-<main>
-  <div id="setupBanner" class="banner banner-warn" style="display:none;">
-    <span>⚠️ Configura il tuo <strong>GitHub Personal Access Token</strong> in <strong>Impostazioni</strong> per caricare e salvare i turni dal repository privato.</span>
-    <button class="btn-primary btn-sm" onclick="switchTab('settings', document.querySelectorAll('.tab-btn')[3])">Configura ora</button>
+<!-- LOGIN SCREEN -->
+<div id="authScreen" class="auth-wrap">
+  <div style="text-align:center; margin-bottom:16px;">
+    <img src="icon.png" width="64" height="64" style="border-radius:16px; box-shadow:0 4px 12px rgba(15,76,129,0.25);" />
   </div>
+  <h2 style="text-align:center;">Accedi ai Turni PET</h2>
+  <p style="text-align:center;">Usa la tua Email e Password (le stesse di Gestione Orari) per sincronizzare i turni tra PC e Android.</p>
+  <div style="display:flex; flex-direction:column; gap:12px;">
+    <label class="field">Email
+      <input type="email" id="loginEmail" placeholder="cocomazzi.raffaele@gmail.com" autocomplete="email" />
+    </label>
+    <label class="field">Password
+      <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter') loginWithPassword()" />
+    </label>
+    <button class="btn-primary" style="justify-content:center; padding:11px;" onclick="loginWithPassword()">🔐 Accedi</button>
+    <button class="btn-outline" style="justify-content:center;" onclick="signUpWithPassword()">Crea nuovo account</button>
+    <div id="authError" style="color:var(--ref); font-size:12px; text-align:center; min-height:16px;"></div>
+  </div>
+</div>
 
-  <!-- TAB 1: TURNI -->
-  <section id="tab-turni">
-    <div class="month-bar">
-      <div class="month-nav">
-        <button class="btn-outline" onclick="changeMonth(-1)">◀</button>
-        <div class="month-title" id="monthLabel"></div>
-        <button class="btn-outline" onclick="changeMonth(1)">▶</button>
-      </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn-teal" onclick="openCalSyncModal()">📅 Sincronizza Intervallo su Calendario</button>
-      </div>
-    </div>
-    <div id="weeksContainer"></div>
-  </section>
+<!-- MAIN APP -->
+<div id="appShell" style="display:none;">
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="switchTab('turni', this)">📅 Turni</button>
+    <button class="tab-btn" onclick="switchTab('stats', this)">📊 Statistiche</button>
+    <button class="tab-btn" onclick="switchTab('staff', this)">👥 Staff & Anni</button>
+    <button class="tab-btn" onclick="switchTab('settings', this)">⚙️ Impostazioni</button>
+  </nav>
 
-  <!-- TAB 2: STATISTICHE -->
-  <section id="tab-stats" style="display:none;">
-    <div class="month-bar">
-      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-        <button class="btn-primary btn-sm" id="stModeMese" onclick="setStatsMode('mese')">Mensili</button>
-        <button class="btn-outline btn-sm" id="stModeGlob" onclick="setStatsMode('globale')">Globali</button>
-        <button class="btn-outline btn-sm" id="stModeAnno" onclick="setStatsMode('anno')">Anno Accademico</button>
-        <label style="font-size:13px; margin-left:10px; display:inline-flex; align-items:center; gap:5px;">
-          <input type="checkbox" id="chkOnlyInPet" checked onchange="renderStats()" /> Solo attivi in PET nel mese
-        </label>
-      </div>
-      <div class="month-nav" id="statsMonthNav">
-        <button class="btn-outline btn-sm" onclick="changeMonth(-1)">◀</button>
-        <span id="statsMonthLabel" style="font-weight:700; text-transform:capitalize;"></span>
-        <button class="btn-outline btn-sm" onclick="changeMonth(1)">▶</button>
-        <button class="btn-outline btn-sm" onclick="exportStatsCsv()">⬇ Esporta CSV</button>
-      </div>
-    </div>
-    <div class="grid-table-wrap">
-      <table id="statsTable"></table>
-    </div>
-  </section>
+  <main>
+    <!-- TAB 1: TURNI -->
+    <section id="tab-turni">
+      <div class="toolbar">
+        <div class="segmented">
+          <button id="viewWeekBtn" class="active" onclick="setTurniView('week')">📅 Settimana (Lun–Ven)</button>
+          <button id="viewMonthBtn" onclick="setTurniView('month')">🗓️ Mese intero</button>
+        </div>
 
-  <!-- TAB 3: STAFF -->
-  <section id="tab-staff" style="display:none;">
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <h2 style="margin:0;">Specializzandi & Anno di Corso</h2>
-        <button class="btn-primary btn-sm" onclick="addStaffPrompt()">+ Aggiungi Medico</button>
-      </div>
-      <p style="font-size:12px; color:var(--muted); margin-top:0;">
-        Le lezioni di <strong>Fanti</strong> e i <strong>Seminari</strong> si applicano automaticamente a <strong>TUTTI</strong>; le lezioni per anno (I, II, III, IV) si applicano solo ai medici dell'anno corrispondente.
-      </p>
-      <div class="grid-table-wrap">
-        <table id="staffTable"></table>
-      </div>
-    </div>
-  </section>
+        <div class="nav-group">
+          <button class="btn-outline btn-sm" onclick="navigatePeriod(-1)">◀</button>
+          <div class="nav-title" id="periodLabel"></div>
+          <button class="btn-outline btn-sm" onclick="navigatePeriod(1)">▶</button>
+          <button class="btn-outline btn-sm" onclick="goToday()">Oggi</button>
+        </div>
 
-  <!-- TAB 4: IMPOSTAZIONI -->
-  <section id="tab-settings" style="display:none;">
-    <div class="card">
-      <h2>Connessione GitHub Privato & Google Apps Script</h2>
-      <div class="form-grid">
-        <label class="field">GitHub Owner / Repo
-          <input type="text" id="cfgRepo" value="raffococo/pianificazione-turni" />
-        </label>
-        <label class="field">GitHub Personal Access Token (Fine-grained)
-          <input type="password" id="cfgToken" placeholder="github_pat_..." />
-        </label>
-        <label class="field" style="grid-column: 1 / -1;">URL Web App Google Apps Script (per leggere preferenze e sincronizzare Calendar da PC)
-          <input type="text" id="cfgScriptUrl" placeholder="https://script.google.com/macros/s/.../exec" />
-        </label>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;" id="weekQuickActions">
+          <button class="btn-outline btn-sm" onclick="autoFillCurrentWeek(3)">✨ Suggerisci (3)</button>
+          <button class="btn-outline btn-sm" onclick="autoFillCurrentWeek(4)">✨ Suggerisci (4)</button>
+          <button class="btn-outline btn-sm" onclick="autoFillCurrentWeek(5)">✨ Suggerisci (5)</button>
+          <button class="btn-teal btn-sm" onclick="openCalSyncModal()">📅 Sincronizza Calendario</button>
+        </div>
       </div>
-      <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
-        <button class="btn-primary" onclick="saveSettings()">💾 Salva Impostazioni</button>
-        <button class="btn-teal" onclick="pullFromGitHub()">⬇ Scarica Dati da GitHub</button>
-        <button class="btn-outline" onclick="exportJsonFile()">📦 Esporta Backup JSON</button>
-        <label class="btn-outline" style="cursor:pointer; padding:8px 14px; border-radius:8px; font-weight:600; font-size:13px;">
-          📂 Importa JSON <input type="file" accept=".json" style="display:none;" onchange="importJsonFile(event)" />
-        </label>
+
+      <div id="turniContainer"></div>
+    </section>
+
+    <!-- TAB 2: STATISTICHE -->
+    <section id="tab-stats" style="display:none;">
+      <div class="toolbar">
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <button class="btn-primary btn-sm" id="stModeMese" onclick="setStatsMode('mese')">Mensili</button>
+          <button class="btn-outline btn-sm" id="stModeGlob" onclick="setStatsMode('globale')">Globali</button>
+          <button class="btn-outline btn-sm" id="stModeAnno" onclick="setStatsMode('anno')">Anno Accademico</button>
+          <label style="font-size:13px; margin-left:8px; display:inline-flex; align-items:center; gap:5px;">
+            <input type="checkbox" id="chkOnlyInPet" checked onchange="renderStats()" /> Solo attivi in PET nel mese
+          </label>
+        </div>
+        <div class="nav-group" id="statsMonthNav">
+          <button class="btn-outline btn-sm" onclick="changeMonth(-1)">◀</button>
+          <span id="statsMonthLabel" style="font-weight:700; text-transform:capitalize;"></span>
+          <button class="btn-outline btn-sm" onclick="changeMonth(1)">▶</button>
+          <button class="btn-outline btn-sm" onclick="exportStatsCsv()">⬇ CSV</button>
+        </div>
       </div>
-    </div>
-  </section>
-</main>
+      <div class="grid-table-wrap"><table id="statsTable"></table></div>
+    </section>
+
+    <!-- TAB 3: STAFF -->
+    <section id="tab-staff" style="display:none;">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <h2 style="margin:0;">Specializzandi & Anno di Corso</h2>
+          <button class="btn-primary btn-sm" onclick="addStaffPrompt()">+ Aggiungi Medico</button>
+        </div>
+        <p style="font-size:12px; color:var(--muted); margin-top:0;">
+          Le lezioni di <strong>Fanti</strong> e i <strong>Seminari</strong> valgono per <strong>TUTTI</strong>; le lezioni per anno (I, II, III, IV) si applicano ai medici dell'anno corrispondente.
+        </p>
+        <div class="grid-table-wrap"><table id="staffTable"></table></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: IMPOSTAZIONI -->
+    <section id="tab-settings" style="display:none;">
+      <div class="card">
+        <h2>Account Cloud & Google Calendar</h2>
+        <p style="font-size:13px; color:var(--muted); margin-top:0;">
+          Accesso effettuato come: <strong id="loggedEmailLabel"></strong>. I turni e l'URL di Google Apps Script vengono salvati automaticamente sul tuo account cloud.
+        </p>
+        <div class="form-grid">
+          <label class="field" style="grid-column: 1 / -1;">URL Web App Google Apps Script (per leggere preferenze e sincronizzare Google Calendar da PC)
+            <input type="text" id="cfgScriptUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+          </label>
+        </div>
+        <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn-primary" onclick="saveSettings()">💾 Salva Impostazioni nel Cloud</button>
+          <button class="btn-teal" onclick="pullFromCloud()">⬇ Ricarica dal Cloud</button>
+          <button class="btn-outline" onclick="exportJsonFile()">📦 Esporta Backup JSON</button>
+          <label class="btn-outline" style="cursor:pointer; padding:8px 14px; border-radius:8px; font-weight:600; font-size:13px;">
+            📂 Importa JSON <input type="file" accept=".json" style="display:none;" onchange="importJsonFile(event)" />
+          </label>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
 
 <!-- MODAL: DAY EDITOR -->
 <div class="modal-backdrop" id="dayModal">
@@ -447,6 +580,9 @@
 <div class="toast" id="toast"></div>
 
 <script>
+const SUPABASE_URL = "https://dycbmwwdyftdqerkcfzi.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ITOiSbJLBQf-XdGCTEh-kw_UJmwKj8t";
+
 const ORARI_LAYOUT = {
   3: { ANAM1:[465,630], ANAM2:[630,810], ANAM3:[810,960], REF1:[510,750], REF2:[750,930], REF3:[930,1080] },
   4: { ANAM1:[465,585], ANAM2:[585,705], ANAM3:[705,825], ANAM4:[825,960], REF1:[510,705], REF2:[705,825], REF3:[825,945], REF4:[945,1080] },
@@ -459,142 +595,213 @@ const NOTE_ESCLUSE_CER = new Set([
 ]);
 const KEYWORDS_TUTTI = ["FANTI","SEMINARIO","SEMINARI","AGGIORNAMENTI","MEETING","LINEE GUIDA"];
 
+let session = null; // { access_token, refresh_token, user: { id, email } }
+let appsScriptUrl = localStorage.getItem("pt_script_url") || "";
 let dataset = { version: 1, updatedAt: "", config: { siglaPersonale: "RC" }, staff: [], turni: [], eventiCalendario: [] };
-let currentYear = new Date().getFullYear();
-let currentMonth = new Date().getMonth(); // 0-indexed
+
+let turniView = "week"; // "week" (Mon-Fri) or "month"
+let activeMonday = getMondayOf(new Date());
+let currentYear = activeMonday.getFullYear();
+let currentMonth = activeMonday.getMonth();
 let statsMode = "mese";
 let dirty = false;
 
-// Editor state
-let edDate = null;
-let edOriginal = null;
-let edDraft = null;
-let edLayout = 3;
+let edDate = null, edOriginal = null, edDraft = null, edLayout = 3;
 
 function toast(msg) {
   const el = document.getElementById("toast");
   el.textContent = msg;
   el.style.display = "block";
   clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(() => el.style.display = "none", 3600);
+  window._toastTimer = setTimeout(() => el.style.display = "none", 3800);
 }
 
-function getCfg() {
-  return {
-    repo: localStorage.getItem("pt_repo") || "raffococo/pianificazione-turni",
-    token: localStorage.getItem("pt_token") || "",
-    scriptUrl: localStorage.getItem("pt_script_url") || ""
-  };
+function getMondayOf(d) {
+  const x = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12);
+  const dow = x.getDay();
+  const diff = dow === 0 ? -6 : 1 - dow;
+  x.setDate(x.getDate() + diff);
+  return x;
+}
+
+function fmtIso(d) {
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+
+// ==========================================
+// SUPABASE EMAIL + PASSWORD AUTH & CLOUD SYNC
+// ==========================================
+function saveSession(s) {
+  session = s;
+  if (s) localStorage.setItem("pt_sb_session", JSON.stringify(s));
+  else localStorage.removeItem("pt_sb_session");
+}
+
+async function loginWithPassword() {
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
+  const errEl = document.getElementById("authError");
+  errEl.textContent = "";
+  if (!email || !password) { errEl.textContent = "Inserisci email e password."; return; }
+  try {
+    const resp = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+      method: "POST",
+      headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error_description || data.msg || "Credenziali non valide");
+    saveSession({ access_token: data.access_token, refresh_token: data.refresh_token, user: data.user });
+    enterApp();
+  } catch (e) {
+    errEl.textContent = e.message;
+  }
+}
+
+async function signUpWithPassword() {
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
+  const errEl = document.getElementById("authError");
+  errEl.textContent = "";
+  if (!email || password.length < 6) { errEl.textContent = "Email valida e password di almeno 6 caratteri."; return; }
+  try {
+    const resp = await fetch(`${SUPABASE_URL}/auth/v1/signup`, {
+      method: "POST",
+      headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error_description || data.msg || "Errore registrazione");
+    if (data.access_token) {
+      saveSession({ access_token: data.access_token, refresh_token: data.refresh_token, user: data.user });
+      enterApp();
+    } else {
+      errEl.style.color = "var(--ferie)";
+      errEl.textContent = "Account creato! Controlla l'email per confermare, poi accedi.";
+    }
+  } catch (e) {
+    errEl.textContent = e.message;
+  }
+}
+
+async function refreshSessionIfNeeded() {
+  if (!session?.refresh_token) return false;
+  try {
+    const resp = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
+      method: "POST",
+      headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ refresh_token: session.refresh_token })
+    });
+    if (!resp.ok) return false;
+    const data = await resp.json();
+    saveSession({ access_token: data.access_token, refresh_token: data.refresh_token, user: data.user });
+    return true;
+  } catch { return false; }
+}
+
+function logout() {
+  saveSession(null);
+  document.getElementById("appShell").style.display = "none";
+  document.getElementById("headerActions").style.display = "none";
+  document.getElementById("authScreen").style.display = "block";
+  document.getElementById("headerSub").textContent = "Accedi con Email e Password";
+}
+
+function enterApp() {
+  document.getElementById("authScreen").style.display = "none";
+  document.getElementById("appShell").style.display = "block";
+  document.getElementById("headerActions").style.display = "flex";
+  document.getElementById("loggedEmailLabel").textContent = session.user.email;
+  document.getElementById("cfgScriptUrl").value = appsScriptUrl;
+  pullFromCloud();
+}
+
+async function pullFromCloud(retry = true) {
+  if (!session) return;
+  try {
+    const resp = await fetch(`${SUPABASE_URL}/rest/v1/pianificazione_turni_store?user_id=eq.${session.user.id}&select=dataset,apps_script_url,updated_at`, {
+      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${session.access_token}` }
+    });
+    if (resp.status === 401 && retry) {
+      if (await refreshSessionIfNeeded()) return pullFromCloud(false);
+      logout(); return;
+    }
+    if (!resp.ok) throw new Error("HTTP " + resp.status);
+    const rows = await resp.json();
+    if (rows.length && rows[0].dataset && Array.isArray(rows[0].dataset.turni)) {
+      dataset = rows[0].dataset;
+      if (rows[0].apps_script_url) {
+        appsScriptUrl = rows[0].apps_script_url;
+        localStorage.setItem("pt_script_url", appsScriptUrl);
+        document.getElementById("cfgScriptUrl").value = appsScriptUrl;
+      }
+      localStorage.setItem("pt_cache", JSON.stringify(dataset));
+      dirty = false;
+      renderAll();
+      toast(`Sincronizzati ${dataset.turni.length} giorni dal Cloud!`);
+    } else {
+      const cached = localStorage.getItem("pt_cache");
+      if (cached) dataset = JSON.parse(cached);
+      renderAll();
+      toast("Account pronto! Apri l'app Android e premi 'Salva Online' oppure importa turni.json.");
+    }
+  } catch (e) {
+    toast("Errore caricamento Cloud: " + e.message);
+    renderAll();
+  }
+}
+
+async function pushToCloud(retry = true) {
+  if (!session) return;
+  try {
+    dataset.updatedAt = new Date().toISOString();
+    const payload = {
+      user_id: session.user.id,
+      dataset: dataset,
+      apps_script_url: appsScriptUrl,
+      updated_at: new Date().toISOString()
+    };
+    const resp = await fetch(`${SUPABASE_URL}/rest/v1/pianificazione_turni_store?on_conflict=user_id`, {
+      method: "POST",
+      headers: {
+        apikey: SUPABASE_KEY,
+        Authorization: `Bearer ${session.access_token}`,
+        "Content-Type": "application/json",
+        Prefer: "resolution=merge-duplicates"
+      },
+      body: JSON.stringify(payload)
+    });
+    if (resp.status === 401 && retry) {
+      if (await refreshSessionIfNeeded()) return pushToCloud(false);
+      logout(); return;
+    }
+    if (!resp.ok) throw new Error("HTTP " + resp.status);
+    localStorage.setItem("pt_cache", JSON.stringify(dataset));
+    dirty = false;
+    updateHeaderSub();
+    toast("✅ Turni salvati nel Cloud! Sincronizzati con l'app Android.");
+  } catch (e) {
+    toast("Errore salvataggio Cloud: " + e.message);
+  }
 }
 
 function saveSettings() {
-  localStorage.setItem("pt_repo", document.getElementById("cfgRepo").value.trim());
-  localStorage.setItem("pt_token", document.getElementById("cfgToken").value.trim());
-  localStorage.setItem("pt_script_url", document.getElementById("cfgScriptUrl").value.trim());
-  document.getElementById("setupBanner").style.display = getCfg().token ? "none" : "flex";
-  toast("Impostazioni salvate nel browser!");
-}
-
-function loadSettingsUI() {
-  const c = getCfg();
-  document.getElementById("cfgRepo").value = c.repo;
-  document.getElementById("cfgToken").value = c.token;
-  document.getElementById("cfgScriptUrl").value = c.scriptUrl;
-  document.getElementById("setupBanner").style.display = c.token ? "none" : "flex";
-}
-
-async function pullFromGitHub() {
-  const { repo, token } = getCfg();
-  if (!token) { toast("Inserisci prima il GitHub Token in Impostazioni."); return; }
-  try {
-    toast("Download turni da GitHub...");
-    const resp = await fetch(`https://api.github.com/repos/${repo}/contents/data/turni.json`, {
-      headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" }
-    });
-    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-    const obj = await resp.json();
-    const raw = decodeURIComponent(escape(atob(obj.content.replace(/\n/g, ""))));
-    dataset = JSON.parse(raw);
-    localStorage.setItem("pt_cache", JSON.stringify(dataset));
-    dirty = false;
-    updateHeaderSub();
-    if (dataset.turni.length) {
-      const last = dataset.turni[dataset.turni.length - 1].data.split("-");
-      currentYear = parseInt(last[0], 10);
-      currentMonth = parseInt(last[1], 10) - 1;
-    }
-    renderAll();
-    toast(`Scaricati ${dataset.turni.length} giorni di turni!`);
-  } catch (e) {
-    toast("Errore download GitHub: " + e.message);
-  }
-}
-
-async function pushToGitHub() {
-  const { repo, token } = getCfg();
-  if (!token) { toast("Inserisci prima il GitHub Token in Impostazioni."); return; }
-  try {
-    toast("Salvataggio online su GitHub...");
-    let sha = null;
-    const getResp = await fetch(`https://api.github.com/repos/${repo}/contents/data/turni.json`, {
-      headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" }
-    });
-    if (getResp.ok) {
-      const existing = await getResp.json();
-      sha = existing.sha;
-    }
-    dataset.updatedAt = new Date().toISOString();
-    const contentB64 = btoa(unescape(encodeURIComponent(JSON.stringify(dataset, null, 2))));
-    const body = { message: "Aggiornamento turni da Web App PC", content: contentB64 };
-    if (sha) body.sha = sha;
-
-    const putResp = await fetch(`https://api.github.com/repos/${repo}/contents/data/turni.json`, {
-      method: "PUT",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        Accept: "application/vnd.github+json",
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify(body)
-    });
-    if (!putResp.ok) throw new Error(`HTTP ${putResp.status}`);
-    localStorage.setItem("pt_cache", JSON.stringify(dataset));
-    dirty = false;
-    updateHeaderSub();
-    toast("✅ Dati salvati online! Ora visibili anche sull'app Android.");
-  } catch (e) {
-    toast("Errore salvataggio GitHub: " + e.message);
-  }
+  appsScriptUrl = document.getElementById("cfgScriptUrl").value.trim();
+  localStorage.setItem("pt_script_url", appsScriptUrl);
+  pushToCloud();
 }
 
 function updateHeaderSub() {
+  if (!session) return;
   const el = document.getElementById("headerSub");
   el.textContent = dirty
-    ? "⚠️ Modifiche locali non ancora salvate online"
-    : `Sincronizzato • ${dataset.turni.length} giorni • ${dataset.eventiCalendario.length} eventi/preferenze`;
+    ? `⚠️ Modifiche non salvate • ${session.user.email}`
+    : `${session.user.email} • ${dataset.turni.length} giorni • ${dataset.eventiCalendario.length} eventi`;
 }
 
-function switchTab(name, btn) {
-  ["turni","stats","staff","settings"].forEach(t => {
-    document.getElementById("tab-" + t).style.display = t === name ? "block" : "none";
-  });
-  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-  if (btn) btn.classList.add("active");
-  if (name === "stats") renderStats();
-  if (name === "staff") renderStaff();
-}
-
-function ymString() {
-  return `${currentYear}-${String(currentMonth + 1).padStart(2, "0")}`;
-}
-
-function changeMonth(delta) {
-  const d = new Date(currentYear, currentMonth + delta, 1);
-  currentYear = d.getFullYear();
-  currentMonth = d.getMonth();
-  renderAll();
-}
-
+// ==========================================
+// HOLIDAYS & SHIFT LOGIC
+// ==========================================
 function easterSunday(year) {
   const a = year % 19, b = Math.floor(year / 100), c = year % 100;
   const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
@@ -618,11 +825,10 @@ function italianHolidayName(dateStr) {
   };
   if (fixed[key]) return fixed[key];
   const eas = easterSunday(y);
-  const easStr = eas.toISOString().slice(0, 10);
+  const easStr = fmtIso(eas);
   const mon = new Date(eas); mon.setDate(mon.getDate() + 1);
-  const monStr = mon.toISOString().slice(0, 10);
   if (dateStr === easStr) return "PASQUA";
-  if (dateStr === monStr) return "PASQUETTA";
+  if (dateStr === fmtIso(mon)) return "PASQUETTA";
   return null;
 }
 
@@ -679,10 +885,14 @@ function eventWindow(ev) {
   return null;
 }
 
-function computeStats(filterMonth, academicYearStart) {
+function computeStats(filterMonth, academicYearStart, dateList) {
   let scoped = dataset.turni;
-  if (filterMonth) scoped = scoped.filter(t => t.data.startsWith(filterMonth));
-  else if (academicYearStart) {
+  if (dateList) {
+    const set = new Set(dateList);
+    scoped = scoped.filter(t => set.has(t.data));
+  } else if (filterMonth) {
+    scoped = scoped.filter(t => t.data.startsWith(filterMonth));
+  } else if (academicYearStart) {
     const s = `${academicYearStart}-11-01`, e = `${academicYearStart + 1}-10-31`;
     scoped = scoped.filter(t => t.data >= s && t.data <= e);
   }
@@ -713,8 +923,7 @@ function evaluateAvailability(day, fieldKey, layout) {
   const stMap = Object.fromEntries(computeStats(ym).map(s => [s.sigla, s]));
   const dObj = new Date(day.data + "T12:00:00");
   dObj.setDate(dObj.getDate() - 1);
-  const prevStr = dObj.toISOString().slice(0, 10);
-  const prevDay = dataset.turni.find(t => t.data === prevStr);
+  const prevDay = dataset.turni.find(t => t.data === fmtIso(dObj));
   const dayEvs = dataset.eventiCalendario.filter(e => e.data === day.data);
 
   const orari = ORARI_LAYOUT[layout] || ORARI_LAYOUT[3];
@@ -727,7 +936,7 @@ function evaluateAvailability(day, fieldKey, layout) {
 
   return dataset.staff.filter(s => s.attivo).map(m => {
     const sig = m.sigla;
-    let level = 0; // 0=ok, 1=warn, 2=blocked
+    let level = 0;
     const reasons = [];
     if ((day.nonInPet || []).includes(sig)) { level = 2; reasons.push("Non in PET"); }
     if ((day.ferie || []).includes(sig)) { level = 2; reasons.push("Ferie"); }
@@ -740,8 +949,7 @@ function evaluateAvailability(day, fieldKey, layout) {
       if (!aff.includes(sig)) continue;
       const up = (ev.titolo || "").toUpperCase();
       if (ev.sorgente === "PREFERENZE" && (up.includes(fieldKey) || up.includes(fieldKey.replace("ANAM", "ANAM ")))) {
-        reasons.push("★ " + ev.titolo);
-        continue;
+        reasons.push("★ " + ev.titolo); continue;
       }
       const win = eventWindow(ev);
       if (win) {
@@ -787,16 +995,163 @@ function suggestDayObj(day, layout) {
   return working;
 }
 
+// ==========================================
+// NAVIGATION & VIEWS (WEEK MON-FRI & MONTH)
+// ==========================================
+function switchTab(name, btn) {
+  ["turni","stats","staff","settings"].forEach(t => {
+    document.getElementById("tab-" + t).style.display = t === name ? "block" : "none";
+  });
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  if (name === "stats") renderStats();
+  if (name === "staff") renderStaff();
+}
+
+function setTurniView(v) {
+  turniView = v;
+  document.getElementById("viewWeekBtn").classList.toggle("active", v === "week");
+  document.getElementById("viewMonthBtn").classList.toggle("active", v === "month");
+  document.getElementById("weekQuickActions").style.display = v === "week" ? "flex" : "none";
+  renderTurni();
+}
+
+function navigatePeriod(delta) {
+  if (turniView === "week") {
+    activeMonday = new Date(activeMonday.getFullYear(), activeMonday.getMonth(), activeMonday.getDate() + delta * 7, 12);
+    currentYear = activeMonday.getFullYear();
+    currentMonth = activeMonday.getMonth();
+  } else {
+    changeMonth(delta);
+    return;
+  }
+  renderAll();
+}
+
+function goToday() {
+  activeMonday = getMondayOf(new Date());
+  currentYear = activeMonday.getFullYear();
+  currentMonth = activeMonday.getMonth();
+  renderAll();
+}
+
+function changeMonth(delta) {
+  const d = new Date(currentYear, currentMonth + delta, 1, 12);
+  currentYear = d.getFullYear();
+  currentMonth = d.getMonth();
+  activeMonday = getMondayOf(d);
+  renderAll();
+}
+
+function ymString() {
+  return `${currentYear}-${String(currentMonth + 1).padStart(2, "0")}`;
+}
+
 function renderTurni() {
   const dLabel = new Date(currentYear, currentMonth, 1).toLocaleDateString("it-IT", { month: "long", year: "numeric" });
-  document.getElementById("monthLabel").textContent = dLabel;
   document.getElementById("statsMonthLabel").textContent = dLabel;
+
+  if (turniView === "week") renderWeekBoard();
+  else renderMonthTables();
+}
+
+function renderWeekBoard() {
+  const days = [];
+  for (let i = 0; i < 5; i++) {
+    const d = new Date(activeMonday.getFullYear(), activeMonday.getMonth(), activeMonday.getDate() + i, 12);
+    days.push(d);
+  }
+  const fri = days[4];
+  const fmtShort = d => d.toLocaleDateString("it-IT", { day: "numeric", month: "short" });
+  document.getElementById("periodLabel").textContent = `${fmtShort(days[0])} – ${fmtShort(fri)} ${fri.getFullYear()}`;
 
   const turniMap = Object.fromEntries(dataset.turni.map(t => [t.data, t]));
   const evMap = {};
-  for (const ev of dataset.eventiCalendario) {
-    (evMap[ev.data] = evMap[ev.data] || []).push(ev);
-  }
+  for (const ev of dataset.eventiCalendario) (evMap[ev.data] = evMap[ev.data] || []).push(ev);
+  const todayIso = fmtIso(new Date());
+  const activeCount = dataset.staff.filter(s => s.attivo).length;
+
+  const boardHtml = `<div class="week-board">
+    ${days.map(dt => {
+      const ds = fmtIso(dt);
+      const t = turniMap[ds];
+      const evs = evMap[ds] || [];
+      const autoHol = italianHolidayName(ds);
+      const closed = (t && isClosedNote(t.note, ds)) || Boolean(autoHol);
+      const noteDisplay = (t?.note || "").trim() || autoHol || "";
+      const dow = dt.toLocaleDateString("it-IT", { weekday: "long" });
+      const layout = t ? (t.ref5 ? 5 : t.ref4 ? 4 : 3) : 3;
+
+      const evHtml = evs.map(e => {
+        const aff = affectedStaffForEvent(e);
+        const cls = e.sorgente === "PREFERENZE" ? "ev-pref" : "ev-cal";
+        const ic = e.sorgente === "PREFERENZE" ? "★ " : "🎓 ";
+        const tm = (!e.tuttoIlGiorno && e.oraInizio) ? e.oraInizio + " " : "";
+        const who = aff.length ? ` [${aff.length >= activeCount ? "TUTTI" : aff.join(",")}]` : "";
+        return `<span class="ev-tag ${cls}">${ic}${tm}${e.titolo}${who}</span>`;
+      }).join("");
+
+      const slotRow = (lbl, val, cls) =>
+        `<div class="slot-line ${cls}"><span class="lbl">${lbl}</span><span class="val ${val ? "" : "empty"}">${val || "—"}</span></div>`;
+
+      const bodyHtml = closed
+        ? `<div class="banner banner-warn" style="margin:0; justify-content:center; font-weight:700;">🏖️ ${noteDisplay}</div>`
+        : `
+          ${evHtml ? `<div>${evHtml}</div>` : ""}
+          ${slotRow("ANAM 1", t?.anam1, "anam")}
+          ${slotRow("ANAM 2", t?.anam2, "anam")}
+          ${slotRow("ANAM 3", t?.anam3, "anam")}
+          ${layout >= 4 ? slotRow("REF 4", t?.ref4, "ref") : ""}
+          ${layout === 5 ? slotRow("REF 5", t?.ref5, "ref") : ""}
+          ${(t?.aggiuntivo||[]).length ? `<div><span class="chip chip-agg">AGG: ${t.aggiuntivo.join(" + ")}</span></div>` : ""}
+          ${(t?.cerebrali||[]).length ? `<div><span class="chip chip-cer">🧠 ${t.cerebrali.join(" + ")}</span></div>` : ""}
+          ${((t?.ferie||[]).length || (t?.malattia||[]).length) ? `<div>
+            ${(t?.ferie||[]).map(x => `<span class="chip chip-fer">🏖️ ${x}</span>`).join("")}
+            ${(t?.malattia||[]).map(x => `<span class="chip chip-mal">🤒 ${x}</span>`).join("")}
+          </div>` : ""}
+          ${noteDisplay ? `<div style="font-size:11px; color:var(--muted);">📝 ${noteDisplay}</div>` : ""}
+        `;
+
+      return `<div class="day-col ${closed ? "closed" : ""} ${ds === todayIso ? "today" : ""}" onclick="openDayModal('${ds}')">
+        <div class="day-col-hdr">
+          <strong style="text-transform:capitalize;">${dow} ${dt.getDate()}</strong>
+          <span style="font-size:11px; color:var(--muted);">${closed ? "Chiuso" : `L${layout}`}</span>
+        </div>
+        <div class="day-col-body">${bodyHtml}</div>
+      </div>`;
+    }).join("")}
+  </div>`;
+
+  // Weekly Summary Strip
+  const dateList = days.map(fmtIso);
+  const weekStats = computeStats(null, null, dateList).filter(r => r.inPet || r.tot > 0 || r.cer > 0);
+  const monthStatsMap = Object.fromEntries(computeStats(ymString()).map(r => [r.sigla, r]));
+  weekStats.sort((a, b) => b.tot - a.tot || a.sigla.localeCompare(b.sigla));
+
+  const summaryHtml = `<div class="week-summary-card">
+    <h3>📊 Riepilogo Turni di questa Settimana (Lun–Ven) vs Mese</h3>
+    <div class="week-pills">
+      ${weekStats.map(r => {
+        const ms = monthStatsMap[r.sigla] || { tot: 0 };
+        return `<div class="week-doc-pill">
+          <strong>${r.sigla}</strong>
+          <span class="cnt">${r.tot} sett</span>
+          <span style="color:var(--muted); font-size:11px;">(${ms.tot} mese${r.cer ? ` • 🧠${r.cer}` : ""}${r.fer ? ` • 🏖️${r.fer}` : ""})</span>
+        </div>`;
+      }).join("")}
+    </div>
+  </div>`;
+
+  document.getElementById("turniContainer").innerHTML = boardHtml + summaryHtml;
+}
+
+function renderMonthTables() {
+  const dLabel = new Date(currentYear, currentMonth, 1).toLocaleDateString("it-IT", { month: "long", year: "numeric" });
+  document.getElementById("periodLabel").textContent = dLabel;
+
+  const turniMap = Object.fromEntries(dataset.turni.map(t => [t.data, t]));
+  const evMap = {};
+  for (const ev of dataset.eventiCalendario) (evMap[ev.data] = evMap[ev.data] || []).push(ev);
 
   const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
   const weeks = new Map();
@@ -804,16 +1159,16 @@ function renderTurni() {
     const dt = new Date(currentYear, currentMonth, d, 12);
     const dow = dt.getDay();
     if (dow === 0 || dow === 6) continue;
-    const mon = new Date(dt);
-    mon.setDate(dt.getDate() - (dow - 1));
-    const monStr = mon.toISOString().slice(0, 10);
+    const monStr = fmtIso(getMondayOf(dt));
     if (!weeks.has(monStr)) weeks.set(monStr, []);
     weeks.get(monStr).push(dt);
   }
 
-  const container = document.getElementById("weeksContainer");
+  const container = document.getElementById("turniContainer");
   container.innerHTML = "";
   let wIdx = 1;
+  const activeCount = dataset.staff.filter(s => s.attivo).length;
+
   for (const [monStr, days] of weeks.entries()) {
     const block = document.createElement("div");
     block.className = "week-block";
@@ -821,7 +1176,7 @@ function renderTurni() {
       <div class="week-header">
         <h3>Settimana ${wIdx++} (dal ${monStr})</h3>
         <div style="display:flex; gap:6px;">
-          <button class="btn-outline btn-sm" onclick="autoFillWeek('${monStr}', 3)">✨ Suggerisci (3)</button>
+          <button class="btn-outline btn-sm" onclick="focusWeek('${monStr}')">🔍 Apri Settimana</button>
           <button class="btn-outline btn-sm" onclick="autoFillWeek('${monStr}', 4)">✨ Suggerisci (4)</button>
           <button class="btn-outline btn-sm" onclick="autoFillWeek('${monStr}', 5)">✨ Suggerisci (5)</button>
         </div>
@@ -836,7 +1191,7 @@ function renderTurni() {
           </thead>
           <tbody>
             ${days.map(dt => {
-              const ds = dt.toISOString().slice(0, 10);
+              const ds = fmtIso(dt);
               const t = turniMap[ds];
               const evs = evMap[ds] || [];
               const autoHol = italianHolidayName(ds);
@@ -848,7 +1203,7 @@ function renderTurni() {
                 const cls = e.sorgente === "PREFERENZE" ? "ev-pref" : "ev-cal";
                 const ic = e.sorgente === "PREFERENZE" ? "★ " : "🎓 ";
                 const tm = (!e.tuttoIlGiorno && e.oraInizio) ? e.oraInizio + " " : "";
-                const who = aff.length ? ` [${aff.length >= dataset.staff.filter(s=>s.attivo).length ? "TUTTI" : aff.join(",")}]` : "";
+                const who = aff.length ? ` [${aff.length >= activeCount ? "TUTTI" : aff.join(",")}]` : "";
                 return `<span class="ev-tag ${cls}">${ic}${tm}${e.titolo}${who}</span>`;
               }).join("");
               return `
@@ -876,6 +1231,18 @@ function renderTurni() {
   }
 }
 
+function focusWeek(monStr) {
+  activeMonday = new Date(monStr + "T12:00:00");
+  setTurniView("week");
+}
+
+function autoFillCurrentWeek(layout) {
+  autoFillWeek(fmtIso(activeMonday), layout);
+}
+
+// ==========================================
+// DAY EDITOR & AUTOMATIONS
+// ==========================================
 function getOrCreateDay(ds) {
   const existing = dataset.turni.find(t => t.data === ds);
   if (existing) return JSON.parse(JSON.stringify(existing));
@@ -904,23 +1271,19 @@ function setEditorLayout(l) {
 
 function renderEditorContent() {
   [3,4,5].forEach(l => {
-    const b = document.getElementById("layBtn" + l);
-    b.className = l === edLayout ? "btn-primary btn-sm" : "btn-outline btn-sm";
+    document.getElementById("layBtn" + l).className = l === edLayout ? "btn-primary btn-sm" : "btn-outline btn-sm";
   });
-
-  // Events box
   const evs = dataset.eventiCalendario.filter(e => e.data === edDate);
+  const hol = italianHolidayName(edDate);
   const box = document.getElementById("dayEventsBox");
-  box.innerHTML = evs.length ? `<div class="banner banner-info" style="flex-direction:column; align-items:flex-start; gap:4px; margin-bottom:0;">
-    <strong>Eventi & Preferenze del giorno:</strong>
-    ${evs.map(e => `<span>${e.sorgente==="PREFERENZE"?"★":"🎓"} ${e.oraInizio||"Giorno"} ${e.titolo} [${affectedStaffForEvent(e).join(",") || "—"}]</span>`).join("")}
-  </div>` : "";
+  let info = [];
+  if (hol) info.push(`🏖️ Festività automatica: <strong>${hol}</strong>`);
+  evs.forEach(e => info.push(`${e.sorgente==="PREFERENZE"?"★":"🎓"} ${e.oraInizio||"Giorno"} ${e.titolo} [${affectedStaffForEvent(e).join(",") || "—"}]`));
+  box.innerHTML = info.length ? `<div class="banner banner-info" style="flex-direction:column; align-items:flex-start; gap:4px; margin-bottom:0;">${info.map(x=>`<span>${x}</span>`).join("")}</div>` : "";
 
-  // Slot selects with traffic-light availability
   const fields = edLayout === 5 ? ["ANAM1","ANAM2","ANAM3","REF4","REF5"] : edLayout === 4 ? ["ANAM1","ANAM2","ANAM3","REF4"] : ["ANAM1","ANAM2","ANAM3"];
   const keyMap = { ANAM1:"anam1", ANAM2:"anam2", ANAM3:"anam3", REF4:"ref4", REF5:"ref5" };
-  const slotsDiv = document.getElementById("slotsForm");
-  slotsDiv.innerHTML = fields.map(f => {
+  document.getElementById("slotsForm").innerHTML = fields.map(f => {
     const curVal = edDraft[keyMap[f]] || "";
     const avs = evaluateAvailability(edDraft, f, edLayout);
     const opts = [`<option value="">— Vuoto —</option>`].concat(avs.map(a => {
@@ -938,18 +1301,13 @@ function renderEditorContent() {
   renderMultiChips("chipsNonPet", "nonInPet");
 }
 
-function onSlotChange(prop, val) {
-  edDraft[prop] = val;
-  renderEditorContent();
-}
+function onSlotChange(prop, val) { edDraft[prop] = val; renderEditorContent(); }
 
 function renderMultiChips(elId, prop) {
   const el = document.getElementById(elId);
   const active = dataset.staff.filter(s => s.attivo);
   const sel = new Set(edDraft[prop] || []);
-  el.innerHTML = active.map(s => `
-    <span class="toggle-chip ${sel.has(s.sigla) ? "selected" : ""}" onclick="toggleMulti('${prop}', '${s.sigla}')">${s.sigla}</span>
-  `).join("");
+  el.innerHTML = active.map(s => `<span class="toggle-chip ${sel.has(s.sigla) ? "selected" : ""}" onclick="toggleMulti('${prop}', '${s.sigla}')">${s.sigla}</span>`).join("");
 }
 
 function toggleMulti(prop, sig) {
@@ -967,12 +1325,10 @@ function suggestCurrentDay() {
 
 function saveDayModal() {
   edDraft.note = document.getElementById("edNote").value.trim();
-  const propCer = document.getElementById("chkPropCer").checked;
-  const propNonPet = document.getElementById("chkPropNonPet").checked;
-  applyDayEdit(edOriginal, edDraft, propCer, propNonPet);
+  applyDayEdit(edOriginal, edDraft, document.getElementById("chkPropCer").checked, document.getElementById("chkPropNonPet").checked);
   closeModal("dayModal");
   renderAll();
-  toast("Turno salvato! Premi 'Salva Online' per sincronizzare con l'app Android.");
+  pushToCloud();
 }
 
 function applyDayEdit(oldDay, edited, propCer, propNonPet) {
@@ -985,11 +1341,10 @@ function applyDayEdit(oldDay, edited, propCer, propNonPet) {
 
   const dt = new Date(finalDay.data + "T12:00:00");
   if (propCer && !isClosedNote(finalDay.note, finalDay.data) && (!oldDay || JSON.stringify(oldDay.cerebrali) !== JSON.stringify(finalDay.cerebrali))) {
-    const dow = dt.getDay();
-    const mon = new Date(dt); mon.setDate(dt.getDate() - (dow === 0 ? 6 : dow - 1));
+    const mon = getMondayOf(dt);
     for (let i = 0; i < 5; i++) {
-      const d = new Date(mon); d.setDate(mon.getDate() + i);
-      const ds = d.toISOString().slice(0, 10);
+      const d = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i, 12);
+      const ds = fmtIso(d);
       if (ds === finalDay.data) continue;
       const ex = map.get(ds) || { data: ds, anam1:"", anam2:"", anam3:"", ref4:"", ref5:"", aggiuntivo:[], cerebrali:[], ferie:[], nonInPet: finalDay.nonInPet, malattia:[], note:"" };
       if (!isClosedNote(ex.note, ds)) map.set(ds, { ...ex, cerebrali: [...finalDay.cerebrali], ultimaModifica: new Date().toISOString() });
@@ -1010,17 +1365,20 @@ function applyDayEdit(oldDay, edited, propCer, propNonPet) {
 function autoFillWeek(monStr, layout) {
   const mon = new Date(monStr + "T12:00:00");
   for (let i = 0; i < 5; i++) {
-    const d = new Date(mon); d.setDate(mon.getDate() + i);
-    const ds = d.toISOString().slice(0, 10);
+    const d = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i, 12);
+    const ds = fmtIso(d);
     const ex = getOrCreateDay(ds);
     if (isClosedNote(ex.note, ds)) continue;
     const sug = suggestDayObj(ex, layout);
     applyDayEdit(ex, sug, false, false);
   }
   renderAll();
-  toast(`Settimana dal ${monStr} compilata (Layout ${layout})!`);
+  toast(`Settimana dal ${monStr} compilata (Layout ${layout})! Premi 'Salva Online' per sincronizzare.`);
 }
 
+// ==========================================
+// STATS & STAFF
+// ==========================================
 function setStatsMode(m) {
   statsMode = m;
   document.getElementById("stModeMese").className = m==="mese" ? "btn-primary btn-sm" : "btn-outline btn-sm";
@@ -1056,9 +1414,7 @@ function renderStats() {
         const pct = Math.round((r.tot / maxTot) * 100);
         const col = delta >= 1.5 ? "var(--ref)" : delta <= -1.5 ? "var(--ferie)" : "var(--muted)";
         return `<tr>
-          <td><strong>${r.sigla}</strong></td>
-          <td>${r.nomeCompleto}</td>
-          <td>${r.anno}</td>
+          <td><strong>${r.sigla}</strong></td><td>${r.nomeCompleto}</td><td>${r.anno}</td>
           <td>${r.a1}</td><td>${r.a2}</td><td>${r.a3}</td><td>${r.r4}</td><td>${r.r5}</td>
           <td>${r.agg}</td><td>${r.cer}</td><td>${r.fer}</td><td>${r.mal}</td>
           <td><strong>${r.tot}</strong></td>
@@ -1076,10 +1432,7 @@ function exportStatsCsv() {
   const header = "Sigla,Nome,Anno,Anam1,Anam2,Anam3,REF4,REF5,Aggiuntivo,Cerebrali,Ferie,Malattia,Totale\n";
   const body = rows.map(r => [r.sigla, `"${r.nomeCompleto}"`, r.anno, r.a1, r.a2, r.a3, r.r4, r.r5, r.agg, r.cer, r.fer, r.mal, r.tot].join(",")).join("\n");
   const blob = new Blob([header + body], { type: "text/csv;charset=utf-8;" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = `statistiche_turni_${statsMode}_${ymString()}.csv`;
-  a.click();
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `statistiche_turni_${statsMode}_${ymString()}.csv`; a.click();
 }
 
 function renderStaff() {
@@ -1088,152 +1441,111 @@ function renderStaff() {
     <thead><tr><th>Sigla</th><th>Nome Completo</th><th>Anno Specializzazione</th><th>Attivo</th></tr></thead>
     <tbody>
       ${sorted.map(m => `<tr>
-        <td><strong>${m.sigla}</strong></td>
-        <td>${m.nomeCompleto}</td>
-        <td>
-          <select onchange="updateStaffYear('${m.sigla}', this.value)">
-            ${["I","II","III","IV","Altro"].map(y => `<option value="${y}" ${m.anno===y?"selected":""}>${y}</option>`).join("")}
-          </select>
-        </td>
+        <td><strong>${m.sigla}</strong></td><td>${m.nomeCompleto}</td>
+        <td><select onchange="updateStaffYear('${m.sigla}', this.value)">${["I","II","III","IV","Altro"].map(y => `<option value="${y}" ${m.anno===y?"selected":""}>${y}</option>`).join("")}</select></td>
         <td><input type="checkbox" ${m.attivo?"checked":""} onchange="toggleStaffActive('${m.sigla}')" /></td>
       </tr>`).join("")}
     </tbody>`;
 }
-
-function updateStaffYear(sig, y) {
-  dataset.staff = dataset.staff.map(s => s.sigla === sig ? { ...s, anno: y } : s);
-  dirty = true; updateHeaderSub(); renderAll();
-}
-function toggleStaffActive(sig) {
-  dataset.staff = dataset.staff.map(s => s.sigla === sig ? { ...s, attivo: !s.attivo } : s);
-  dirty = true; updateHeaderSub(); renderStaff();
-}
+function updateStaffYear(sig, y) { dataset.staff = dataset.staff.map(s => s.sigla === sig ? { ...s, anno: y } : s); dirty = true; pushToCloud(); renderAll(); }
+function toggleStaffActive(sig) { dataset.staff = dataset.staff.map(s => s.sigla === sig ? { ...s, attivo: !s.attivo } : s); dirty = true; pushToCloud(); renderStaff(); }
 function addStaffPrompt() {
-  const sigla = prompt("Sigla del medico (es. AB):");
-  if (!sigla) return;
+  const sigla = prompt("Sigla del medico (es. AB):"); if (!sigla) return;
   const nome = prompt("Nome e Cognome:") || sigla;
   const anno = prompt("Anno (I, II, III, IV, Altro):", "I") || "I";
   dataset.staff.push({ sigla: sigla.trim(), nomeCompleto: nome.trim(), attivo: true, anno: anno.trim() });
-  dirty = true; updateHeaderSub(); renderStaff();
+  dirty = true; pushToCloud(); renderStaff();
 }
 
-// Calendar Sync (Apps Script Web App)
+// ==========================================
+// CALENDAR SYNC (MANUAL + DATE RANGE + CONFIRM)
+// ==========================================
 function openCalSyncModal() {
-  const today = new Date().toISOString().slice(0, 10);
-  const first = `${currentYear}-${String(currentMonth + 1).padStart(2, "0")}-01`;
-  const lastD = new Date(currentYear, currentMonth + 1, 0).getDate();
-  const last = `${currentYear}-${String(currentMonth + 1).padStart(2, "0")}-${String(lastD).padStart(2, "0")}`;
-  document.getElementById("syncStart").value = first > today ? first : today;
-  document.getElementById("syncEnd").value = last;
+  if (turniView === "week") {
+    const fri = new Date(activeMonday.getFullYear(), activeMonday.getMonth(), activeMonday.getDate() + 4, 12);
+    document.getElementById("syncStart").value = fmtIso(activeMonday);
+    document.getElementById("syncEnd").value = fmtIso(fri);
+  } else {
+    const today = fmtIso(new Date());
+    const first = `${currentYear}-${String(currentMonth + 1).padStart(2, "0")}-01`;
+    const lastD = new Date(currentYear, currentMonth + 1, 0).getDate();
+    const last = `${currentYear}-${String(currentMonth + 1).padStart(2, "0")}-${String(lastD).padStart(2, "0")}`;
+    document.getElementById("syncStart").value = first > today ? first : today;
+    document.getElementById("syncEnd").value = last;
+  }
   updateSyncPreview();
   document.getElementById("calSyncModal").classList.add("open");
 }
 
 function updateSyncPreview() {
-  const s = document.getElementById("syncStart").value;
-  const e = document.getElementById("syncEnd").value;
+  const s = document.getElementById("syncStart").value, e = document.getElementById("syncEnd").value;
   const count = dataset.turni.filter(t => t.data >= s && t.data <= e).length;
   document.getElementById("syncPreviewText").textContent = `Verranno sincronizzati ${count} giorni compresi tra ${s} e ${e}.`;
 }
 
 async function executeCalendarSync() {
-  const { scriptUrl } = getCfg();
-  if (!scriptUrl) {
-    toast("Imposta prima l'URL della Web App Google Apps Script in Impostazioni.");
-    return;
-  }
-  const startDate = document.getElementById("syncStart").value;
-  const endDate = document.getElementById("syncEnd").value;
-  const syncMaster = document.getElementById("syncMasterChk").checked;
-  const syncPersonal = document.getElementById("syncPersonalChk").checked;
+  if (!appsScriptUrl) { toast("Imposta prima l'URL Google Apps Script in Impostazioni."); return; }
+  const startDate = document.getElementById("syncStart").value, endDate = document.getElementById("syncEnd").value;
+  const syncMaster = document.getElementById("syncMasterChk").checked, syncPersonal = document.getElementById("syncPersonalChk").checked;
   const scoped = dataset.turni.filter(t => t.data >= startDate && t.data <= endDate);
-
   closeModal("calSyncModal");
   toast("Sincronizzazione Google Calendar in corso...");
   try {
-    const resp = await fetch(scriptUrl, {
+    const resp = await fetch(appsScriptUrl, {
       method: "POST",
       body: JSON.stringify({ action: "sync", startDate, endDate, syncMaster, syncPersonal, turni: scoped })
     });
     const res = await resp.json();
     toast(res.ok ? ("✅ " + res.message) : ("Errore: " + res.error));
-  } catch (e) {
-    toast("Richiesta inviata a Google Calendar (controlla il calendario se CORS blocca la lettura della risposta).");
+  } catch {
+    toast("Richiesta inviata a Google Calendar! Verifica gli eventi sul calendario.");
   }
 }
 
 async function refreshLiveEvents() {
-  const { scriptUrl } = getCfg();
-  if (!scriptUrl) {
-    toast("Imposta prima l'URL della Web App Google Apps Script in Impostazioni.");
-    return;
-  }
+  if (!appsScriptUrl) { toast("Imposta prima l'URL Google Apps Script in Impostazioni."); return; }
   const start = `${currentYear}-${String(currentMonth + 1).padStart(2, "0")}-01`;
   const lastD = new Date(currentYear, currentMonth + 1, 0).getDate();
   const end = `${currentYear}-${String(currentMonth + 1).padStart(2, "0")}-${String(lastD).padStart(2, "0")}`;
   toast("Lettura preferenze ed eventi dal Calendario...");
   try {
-    const resp = await fetch(`${scriptUrl}?action=events&start=${start}&end=${end}`);
+    const resp = await fetch(`${appsScriptUrl}?action=events&start=${start}&end=${end}`);
     const data = await resp.json();
     if (!data.ok) throw new Error(data.error);
     const kept = dataset.eventiCalendario.filter(e => e.data < start || e.data > end);
     dataset.eventiCalendario = [...kept, ...(data.eventiCalendario || [])];
-    localStorage.setItem("pt_cache", JSON.stringify(dataset));
     dirty = true;
     renderAll();
+    pushToCloud();
     toast(`Aggiornati ${(data.eventiCalendario||[]).length} eventi/preferenze!`);
-  } catch (e) {
-    toast("Errore lettura eventi: " + e.message);
-  }
+  } catch (e) { toast("Errore lettura eventi: " + e.message); }
 }
 
 function exportJsonFile() {
   const blob = new Blob([JSON.stringify(dataset, null, 2)], { type: "application/json" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "turni_backup.json";
-  a.click();
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "turni_backup.json"; a.click();
 }
 function importJsonFile(ev) {
-  const f = ev.target.files[0];
-  if (!f) return;
+  const f = ev.target.files[0]; if (!f) return;
   const r = new FileReader();
   r.onload = () => {
     try {
       dataset = JSON.parse(r.result);
       localStorage.setItem("pt_cache", JSON.stringify(dataset));
-      dirty = true;
-      renderAll();
-      toast("Backup JSON importato!");
-    } catch (e) { toast("JSON non valido"); }
+      dirty = true; renderAll(); pushToCloud();
+      toast("Backup JSON importato e salvato nel Cloud!");
+    } catch { toast("JSON non valido"); }
   };
   r.readAsText(f);
 }
-
 function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+function renderAll() { renderTurni(); renderStats(); renderStaff(); updateHeaderSub(); }
 
-function renderAll() {
-  renderTurni();
-  renderStats();
-  renderStaff();
-  updateHeaderSub();
+// Boot
+const savedSess = localStorage.getItem("pt_sb_session");
+if (savedSess) {
+  try { session = JSON.parse(savedSess); if (session?.access_token) enterApp(); } catch {}
 }
-
-// Init
-loadSettingsUI();
-const cached = localStorage.getItem("pt_cache");
-if (cached) {
-  try {
-    dataset = JSON.parse(cached);
-    if (dataset.turni.length) {
-      const last = dataset.turni[dataset.turni.length - 1].data.split("-");
-      currentYear = parseInt(last[0], 10);
-      currentMonth = parseInt(last[1], 10) - 1;
-    }
-  } catch {}
-}
-renderAll();
-if (getCfg().token) pullFromGitHub();
 </script>
 </body>
 </html>
