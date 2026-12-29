@@ -538,6 +538,9 @@
           <button class="btn-outline btn-sm" onclick="autoFillCurrentWeek(3)">✨ Sugg. 3</button>
           <button class="btn-outline btn-sm" onclick="autoFillCurrentWeek(4)">✨ Sugg. 4</button>
           <button class="btn-outline btn-sm" onclick="autoFillCurrentWeek(5)">✨ Sugg. 5</button>
+          <button class="btn-outline btn-sm" onclick="openCerebraliModal()">🧠 Cerebrali</button>
+          <button class="btn-outline btn-sm" onclick="openMonthNonPetModal()">🏥 Reparti Mese</button>
+          <button class="btn-outline btn-sm" onclick="openReconcileModal()">⬇ Riallinea Cal</button>
           <button class="btn-teal btn-sm" onclick="openCalSyncModal()">📅 Sync Calendario</button>
         </div>
       </div>
@@ -677,10 +680,62 @@
       <label><input type="checkbox" id="syncMasterChk" checked /> Calendario Reparto (Master)</label>
       <label><input type="checkbox" id="syncPersonalChk" checked /> Calendario Personale (RC)</label>
     </div>
-    <div id="syncPreviewText" class="banner banner-info" style="margin-bottom:0;"></div>
+    <div id="syncPreviewText" class="banner banner-info" style="margin-bottom:8px;"></div>
+    <div id="syncWarningsBox" class="banner banner-warn" style="display:none; flex-direction:column; align-items:flex-start; gap:2px; margin-bottom:0;"></div>
     <div class="modal-footer">
       <button class="btn-outline" onclick="closeModal('calSyncModal')">Annulla</button>
       <button class="btn-primary" onclick="executeCalendarSync()">✅ Conferma e Sincronizza</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ROTAZIONE CEREBRALI -->
+<div class="modal-backdrop" id="cerModal">
+  <div class="modal" style="max-width:480px;">
+    <div class="modal-header">
+      <h2>🧠 Rotazione Cerebrali Settimanale</h2>
+      <button class="btn-outline btn-sm" onclick="closeModal('cerModal')">✕</button>
+    </div>
+    <p style="font-size:12px; color:var(--muted); margin-top:0;">Classifica medici attivi in PET dal più indietro nell'Anno Accademico:</p>
+    <div id="cerCandidatesList" style="display:flex; flex-direction:column; gap:6px; max-height:340px; overflow-y:auto;"></div>
+    <div class="modal-footer">
+      <button class="btn-outline" onclick="closeModal('cerModal')">Annulla</button>
+      <button class="btn-primary" onclick="applyCerebraliModal()">Assegna Settimana</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ROTAZIONE REPARTI MESE (NON IN PET) -->
+<div class="modal-backdrop" id="nonPetModal">
+  <div class="modal" style="max-width:460px;">
+    <div class="modal-header">
+      <h2 id="nonPetModalTitle">🏥 Rotazione Reparti Mese</h2>
+      <button class="btn-outline btn-sm" onclick="closeModal('nonPetModal')">✕</button>
+    </div>
+    <p style="font-size:12px; color:var(--muted); margin-top:0;">Seleziona chi è al Maggiore / Radiologia / Extra per questo mese (imposta automaticamente Non in PET su tutto il mese):</p>
+    <div id="nonPetList" class="multi-chips"></div>
+    <div class="modal-footer">
+      <button class="btn-outline" onclick="closeModal('nonPetModal')">Annulla</button>
+      <button class="btn-primary" onclick="applyMonthNonPet()">Applica al Mese</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: RIALLINEA DAL CALENDARIO -->
+<div class="modal-backdrop" id="reconcileModal">
+  <div class="modal" style="max-width:460px;">
+    <div class="modal-header">
+      <h2>⬇ Riallinea Turni dal Calendario</h2>
+      <button class="btn-outline btn-sm" onclick="closeModal('reconcileModal')">✕</button>
+    </div>
+    <p style="font-size:12px; color:var(--muted); margin-top:0;">Importa nell'app i turni reali presenti sul Calendario Master per l'intervallo scelto (utile se sono stati fatti cambi al volo su Google Calendar).</p>
+    <div class="form-grid">
+      <label class="field">Data Inizio <input type="date" id="recStart" /></label>
+      <label class="field">Data Fine <input type="date" id="recEnd" /></label>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-outline" onclick="closeModal('reconcileModal')">Annulla</button>
+      <button class="btn-primary" onclick="executeReconcile()">⬇ Importa dal Calendario</button>
     </div>
   </div>
 </div>
@@ -740,6 +795,9 @@ let statsMode = "mese";
 let dirty = false;
 
 let edDate = null, edOriginal = null, edDraft = null, edLayout = 3;
+let edLocked = new Set();
+let monthNonPetDraft = new Set();
+let cerSelectedDraft = new Set();
 
 function toast(msg) {
   const el = document.getElementById("toast");
@@ -1004,6 +1062,13 @@ function eventWindow(ev) {
   return null;
 }
 
+function lateClosingDoc(t) {
+  return t.ref5 ? t.ref4 : t.ref4 ? t.anam3 : t.anam2;
+}
+function ref1AiutoDoc(t) {
+  return t.ref5 ? t.ref5 : t.ref4 ? t.ref4 : t.anam3;
+}
+
 function computeStats(filterMonth, academicYearStart, dateList) {
   let scoped = dataset.turni;
   if (dateList) { const set = new Set(dateList); scoped = scoped.filter(t => set.has(t.data)); }
@@ -1016,13 +1081,15 @@ function computeStats(filterMonth, academicYearStart, dateList) {
   const hasIn = (arr, sig) => (arr || []).some(x => x.toUpperCase() === sig.toUpperCase());
 
   return dataset.staff.map(m => {
-    let a1=0,a2=0,a3=0,r4=0,r5=0,agg=0,cer=0,fer=0,mal=0,nonPet=false;
+    let a1=0,a2=0,a3=0,r4=0,r5=0,agg=0,cer=0,fer=0,mal=0,ap0745=0,ch1800=0,r1Aiuto=0,nonPet=false;
     for (const t of scoped) {
-      if (matchSingle(t.anam1, m.sigla)) a1++;
+      if (matchSingle(t.anam1, m.sigla)) { a1++; ap0745++; }
       if (matchSingle(t.anam2, m.sigla)) a2++;
       if (matchSingle(t.anam3, m.sigla)) a3++;
       if (matchSingle(t.ref4, m.sigla)) r4++;
       if (matchSingle(t.ref5, m.sigla)) r5++;
+      if (matchSingle(lateClosingDoc(t), m.sigla)) ch1800++;
+      if (matchSingle(ref1AiutoDoc(t), m.sigla)) r1Aiuto++;
       if (hasIn(t.aggiuntivo, m.sigla)) agg++;
       if (hasIn(t.ferie, m.sigla)) fer++;
       const isMal = hasIn(t.malattia, m.sigla);
@@ -1030,7 +1097,7 @@ function computeStats(filterMonth, academicYearStart, dateList) {
       if (hasIn(t.cerebrali, m.sigla) && !isClosedNote(t.note, t.data) && !isMal) cer++;
       if (hasIn(t.nonInPet, m.sigla)) nonPet = true;
     }
-    return { ...m, inPet: m.attivo && !nonPet, a1, a2, a3, r4, r5, agg, cer, fer, mal, tot: a1+a2+a3+r4+r5 };
+    return { ...m, inPet: m.attivo && !nonPet, a1, a2, a3, r4, r5, agg, cer, fer, mal, ap0745, ch1800, r1Aiuto, tot: a1+a2+a3+r4+r5 };
   });
 }
 
@@ -1085,6 +1152,15 @@ function evaluateAvailability(day, fieldKey, layout) {
       if (level === 0) level = 1;
       reasons.push("Ieri chiusura 18:00");
     }
+    if (fieldKey === "ANAM1" && prevDay && (prevDay.anam1 || "").toUpperCase() === sig.toUpperCase()) {
+      if (level === 0) level = 1;
+      reasons.push("Ieri già 07:45");
+    }
+    const isThisLate = (layout === 5 && fieldKey === "REF4") || (layout === 4 && fieldKey === "ANAM3") || (layout === 3 && fieldKey === "ANAM2");
+    if (isThisLate && prevLateDoc && prevLateDoc.toUpperCase() === sig.toUpperCase()) {
+      if (level === 0) level = 1;
+      reasons.push("Ieri già 18:00");
+    }
     const st = stMap[sig] || {};
     const slotCount = fieldKey === "ANAM1" ? st.a1 : fieldKey === "ANAM2" ? st.a2 : fieldKey === "ANAM3" ? st.a3 : fieldKey === "REF4" ? st.r4 : st.r5;
     return { sigla: sig, level, reasons, slotCount: slotCount || 0, tot: st.tot || 0 };
@@ -1113,16 +1189,25 @@ function getDayAssignedConflicts(day) {
   return out;
 }
 
-function suggestDayObj(day, layout) {
+function suggestDayObj(day, layout, lockedSet = new Set()) {
   if (isClosedNote(day.note, day.data)) return day;
   const fields = layout === 5 ? ["ANAM1","ANAM2","ANAM3","REF4","REF5"] : layout === 4 ? ["ANAM1","ANAM2","ANAM3","REF4"] : ["ANAM1","ANAM2","ANAM3"];
-  const working = { ...day, anam1: "", anam2: "", anam3: "", ref4: "", ref5: "" };
+  const working = {
+    ...day,
+    anam1: lockedSet.has("ANAM1") ? day.anam1 : "",
+    anam2: lockedSet.has("ANAM2") ? day.anam2 : "",
+    anam3: lockedSet.has("ANAM3") ? day.anam3 : "",
+    ref4: (lockedSet.has("REF4") && layout >= 4) ? day.ref4 : "",
+    ref5: (lockedSet.has("REF5") && layout === 5) ? day.ref5 : ""
+  };
   const used = new Set();
+  const getF = f => f==="ANAM1"?working.anam1:f==="ANAM2"?working.anam2:f==="ANAM3"?working.anam3:f==="REF4"?working.ref4:working.ref5;
+  fields.forEach(f => { if (lockedSet.has(f) && getF(f)) used.add(getF(f)); });
   const assign = (f, s) => {
     if (f==="ANAM1") working.anam1=s; else if (f==="ANAM2") working.anam2=s;
     else if (f==="ANAM3") working.anam3=s; else if (f==="REF4") working.ref4=s; else if (f==="REF5") working.ref5=s;
   };
-  for (const f of fields) {
+  for (const f of fields.filter(x => !lockedSet.has(x))) {
     const avs = evaluateAvailability(working, f, layout);
     const pick = avs.find(x => x.level < 2 && !used.has(x.sigla) && x.reasons.some(r => r.startsWith("★")))
               || avs.find(x => x.level === 0 && !used.has(x.sigla))
@@ -1469,6 +1554,7 @@ function openDayModal(ds) {
   edOriginal = dataset.turni.find(t => t.data === ds) || null;
   edDraft = getOrCreateDay(ds);
   edLayout = edDraft.ref5 ? 5 : edDraft.ref4 ? 4 : 3;
+  edLocked = new Set();
   document.getElementById("dayModalTitle").textContent = `Turno ${ds}`;
   document.getElementById("edNote").value = edDraft.note || "";
   renderEditorContent();
@@ -1505,16 +1591,23 @@ function renderEditorContent() {
   if (pairs.some(p => p.prop === prevB)) sB.value = prevB;
   else if (pairs.length > 1) sB.value = pairs[1].prop;
 
-  // Render Paired Shift dropdowns with traffic-light availability
+  // Render Paired Shift dropdowns with traffic-light availability + Lock 🔒 toggle
   document.getElementById("slotsForm").innerHTML = pairs.map(p => {
     const curVal = edDraft[p.prop] || "";
+    const isLck = edLocked.has(p.key);
     const avs = evaluateAvailability(edDraft, p.key, edLayout);
     const opts = [`<option value="">— Vuoto —</option>`].concat(avs.map(a => {
       const icon = a.level === 0 ? "🟢" : a.level === 1 ? "🟡" : "🔴";
       const extra = a.reasons.length ? ` • ${a.reasons.join(", ")}` : "";
       return `<option value="${a.sigla}" ${curVal === a.sigla ? "selected" : ""}>${icon} ${a.sigla} (Mese: ${a.slotCount} / Tot: ${a.tot})${extra}</option>`;
     })).join("");
-    return `<label class="field">${p.span} <span style="font-weight:400; font-size:11px;">${p.detail}</span><select onchange="onSlotChange('${p.prop}', this.value)">${opts}</select></label>`;
+    return `<label class="field">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span>${p.span} <span style="font-weight:400; font-size:11px;">${p.detail}</span></span>
+        <button type="button" class="btn-outline btn-sm" style="padding:2px 6px; font-size:11px; ${isLck ? "background:#fef3c7; border-color:#d97706;" : ""}" onclick="toggleSlotLock('${p.key}')" title="Blocca slot durante Suggerisci">${isLck ? "🔒" : "🔓"}</button>
+      </div>
+      <select onchange="onSlotChange('${p.prop}', this.value)">${opts}</select>
+    </label>`;
   }).join("");
 
   renderMultiChips("chipsAgg", "aggiuntivo");
@@ -1550,11 +1643,16 @@ function toggleMulti(prop, sig) {
   renderEditorContent();
 }
 
+function toggleSlotLock(key) {
+  if (edLocked.has(key)) edLocked.delete(key); else edLocked.add(key);
+  renderEditorContent();
+}
+
 function suggestCurrentDay() {
   edDraft.note = document.getElementById("edNote").value.trim();
-  edDraft = suggestDayObj(edDraft, edLayout);
+  edDraft = suggestDayObj(edDraft, edLayout, edLocked);
   renderEditorContent();
-  toast("Turni suggeriti in base a preferenze, lezioni ed equità!");
+  toast(edLocked.size ? "Suggeriti solo gli slot non bloccati!" : "Turni suggeriti in base a preferenze, lezioni ed equità!");
 }
 
 function saveDayModal() {
@@ -1637,9 +1735,10 @@ function renderStats() {
     <thead>
       <tr>
         <th>Sigla</th><th>Medico</th><th>Anno</th>
-        <th>Anam1</th><th>Anam2</th><th>Anam3</th><th>REF4</th><th>REF5</th>
-        <th>Aggiuntivo</th><th>🧠 Cer</th><th>🏖️ Ferie</th><th>🤒 Malattia</th>
-        <th>Totale</th><th>Equità (media ${avg.toFixed(1)})</th>
+        <th>🌅 07:45</th><th>🌆 18:00</th><th>💉 REF1</th>
+        <th>A1</th><th>A2</th><th>A3</th><th>R4</th><th>R5</th>
+        <th>AGG</th><th>🧠 Cer</th><th>🏖️ Fer</th><th>🤒 Mal</th>
+        <th>Tot</th><th>Equità (media ${avg.toFixed(1)})</th>
       </tr>
     </thead>
     <tbody>
@@ -1649,6 +1748,9 @@ function renderStats() {
         const col = delta >= 1.5 ? "var(--ref)" : delta <= -1.5 ? "var(--ferie)" : "var(--muted)";
         return `<tr>
           <td><strong>${r.sigla}</strong></td><td>${r.nomeCompleto}</td><td>${r.anno}</td>
+          <td style="font-weight:700; color:var(--anam);">${r.ap0745}</td>
+          <td style="font-weight:700; color:var(--ref);">${r.ch1800}</td>
+          <td style="font-weight:700; color:var(--teal);">${r.r1Aiuto}</td>
           <td>${r.a1}</td><td>${r.a2}</td><td>${r.a3}</td><td>${r.r4}</td><td>${r.r5}</td>
           <td>${r.agg}</td><td>${r.cer}</td><td>${r.fer}</td><td>${r.mal}</td>
           <td><strong>${r.tot}</strong></td>
@@ -1663,8 +1765,8 @@ function renderStats() {
 
 function exportStatsCsv() {
   const rows = computeStats(statsMode === "mese" ? ymString() : null);
-  const header = "Sigla,Nome,Anno,Anam1,Anam2,Anam3,REF4,REF5,Aggiuntivo,Cerebrali,Ferie,Malattia,Totale\n";
-  const body = rows.map(r => [r.sigla, `"${r.nomeCompleto}"`, r.anno, r.a1, r.a2, r.a3, r.r4, r.r5, r.agg, r.cer, r.fer, r.mal, r.tot].join(",")).join("\n");
+  const header = "Sigla,Nome,Anno,Aperture_0745,Chiusure_1800,REF1_Aiuto,Anam1,Anam2,Anam3,REF4,REF5,Aggiuntivo,Cerebrali,Ferie,Malattia,Totale\n";
+  const body = rows.map(r => [r.sigla, `"${r.nomeCompleto}"`, r.anno, r.ap0745, r.ch1800, r.r1Aiuto, r.a1, r.a2, r.a3, r.r4, r.r5, r.agg, r.cer, r.fer, r.mal, r.tot].join(",")).join("\n");
   const blob = new Blob([header + body], { type: "text/csv;charset=utf-8;" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `statistiche_turni_${statsMode}_${ymString()}.csv`; a.click();
 }
@@ -1710,8 +1812,158 @@ function openCalSyncModal() {
 
 function updateSyncPreview() {
   const s = document.getElementById("syncStart").value, e = document.getElementById("syncEnd").value;
-  const count = dataset.turni.filter(t => t.data >= s && t.data <= e).length;
-  document.getElementById("syncPreviewText").textContent = `Verranno sincronizzati ${count} giorni compresi tra ${s} e ${e}.`;
+  const scoped = dataset.turni.filter(t => t.data >= s && t.data <= e);
+  document.getElementById("syncPreviewText").textContent = `Verranno sincronizzati ${scoped.length} giorni compresi tra ${s} e ${e}.`;
+
+  let emptySlots = 0, conflictsCount = 0;
+  for (const t of scoped) {
+    if (isClosedNote(t.note, t.data)) continue;
+    const lay = t.ref5 ? 5 : t.ref4 ? 4 : 3;
+    for (const p of PAIRED_SLOTS[lay]) if (!(t[p.prop] || "").trim()) emptySlots++;
+    conflictsCount += Object.keys(getDayAssignedConflicts(t)).length;
+  }
+  const wBox = document.getElementById("syncWarningsBox");
+  if (emptySlots > 0 || conflictsCount > 0) {
+    wBox.style.display = "flex";
+    wBox.innerHTML = `<strong>⚠️ Controllo pre-sincronizzazione:</strong>` +
+      (emptySlots ? `<span>• ${emptySlots} slot ancora vuoti nell'intervallo</span>` : "") +
+      (conflictsCount ? `<span style="color:var(--ref);">• ${conflictsCount} conflitti (lezioni/preferenze/ferie) ancora aperti</span>` : "");
+  } else {
+    wBox.style.display = "none";
+  }
+}
+
+// ==========================================
+// ROTAZIONE CEREBRALI, REPARTI MESE & RIALLINEA
+// ==========================================
+function openCerebraliModal() {
+  const monIso = fmtIso(activeMonday);
+  const ym = monIso.slice(0, 7);
+  const nonPet = (dataset.turni.find(t => t.data.startsWith(ym) && (t.nonInPet||[]).length)?.nonInPet) || [];
+  const acStart = (activeMonday.getMonth() + 1) >= 11 ? `${activeMonday.getFullYear()}-11-01` : `${activeMonday.getFullYear() - 1}-11-01`;
+
+  const cands = dataset.staff.filter(s => s.attivo && !nonPet.includes(s.sigla)).map(m => {
+    const weeksSet = new Set();
+    let lastD = null;
+    for (const t of dataset.turni) {
+      if (!(t.cerebrali||[]).includes(m.sigla) || isClosedNote(t.note, t.data) || t.data >= monIso) continue;
+      if (t.data >= acStart) weeksSet.add(fmtIso(getMondayOf(new Date(t.data + "T12:00:00"))));
+      if (!lastD || t.data > lastD) lastD = t.data;
+    }
+    const weeksSince = lastD ? Math.max(0, Math.floor((activeMonday - new Date(lastD + "T12:00:00")) / (7 * 86400000))) : 99;
+    return { ...m, weeksYear: weeksSet.size, weeksSince };
+  }).sort((a, b) => a.weeksYear - b.weeksYear || b.weeksSince - a.weeksSince || a.sigla.localeCompare(b.sigla));
+
+  cerSelectedDraft = new Set(cands.slice(0, 2).map(c => c.sigla));
+  renderCerCandidates(cands);
+  document.getElementById("cerModal").classList.add("open");
+}
+
+function renderCerCandidates(cands) {
+  window._cerCands = cands;
+  document.getElementById("cerCandidatesList").innerHTML = cands.map(c => {
+    const chk = cerSelectedDraft.has(c.sigla);
+    const since = c.weeksSince >= 99 ? "mai" : `${c.weeksSince} sett. fa`;
+    return `<label style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; border:1px solid var(--border); border-radius:8px; cursor:pointer; background:${chk ? "var(--primary-light)" : "#fff"};">
+      <span><input type="checkbox" ${chk ? "checked" : ""} onchange="toggleCerCand('${c.sigla}')" /> <strong>${c.sigla}</strong> — ${c.nomeCompleto}</span>
+      <span style="font-size:11px; color:var(--primary); font-weight:700;">${c.weeksYear} sett • ${since}</span>
+    </label>`;
+  }).join("");
+}
+
+function toggleCerCand(sig) {
+  if (cerSelectedDraft.has(sig)) cerSelectedDraft.delete(sig); else cerSelectedDraft.add(sig);
+  renderCerCandidates(window._cerCands);
+}
+
+function applyCerebraliModal() {
+  const docs = Array.from(cerSelectedDraft).sort();
+  if (!docs.length) return;
+  for (let i = 0; i < 5; i++) {
+    const d = new Date(activeMonday.getFullYear(), activeMonday.getMonth(), activeMonday.getDate() + i, 12);
+    const ds = fmtIso(d);
+    const ex = getOrCreateDay(ds);
+    if (!isClosedNote(ex.note, ds)) applyDayEdit(ex, { ...ex, cerebrali: docs }, false, false);
+  }
+  closeModal("cerModal");
+  renderAll();
+  pushToCloud();
+  toast(`🧠 Cerebrali assegnati alla settimana: ${docs.join(" + ")}`);
+}
+
+function openMonthNonPetModal() {
+  const ym = ymString();
+  document.getElementById("nonPetModalTitle").textContent = `🏥 Non in PET — ${ym}`;
+  const cur = (dataset.turni.find(t => t.data.startsWith(ym) && (t.nonInPet||[]).length)?.nonInPet) || [];
+  monthNonPetDraft = new Set(cur);
+  renderMonthNonPetChips();
+  document.getElementById("nonPetModal").classList.add("open");
+}
+
+function renderMonthNonPetChips() {
+  const active = dataset.staff.filter(s => s.attivo);
+  document.getElementById("nonPetList").innerHTML = active.map(s =>
+    `<span class="toggle-chip ${monthNonPetDraft.has(s.sigla) ? "selected" : ""}" onclick="toggleMonthNonPet('${s.sigla}')">${s.sigla} (${s.nomeCompleto})</span>`
+  ).join("");
+}
+
+function toggleMonthNonPet(sig) {
+  if (monthNonPetDraft.has(sig)) monthNonPetDraft.delete(sig); else monthNonPetDraft.add(sig);
+  renderMonthNonPetChips();
+}
+
+function applyMonthNonPet() {
+  const list = Array.from(monthNonPetDraft).sort();
+  const daysInM = new Date(currentYear, currentMonth + 1, 0).getDate();
+  for (let d = 1; d <= daysInM; d++) {
+    const dt = new Date(currentYear, currentMonth, d, 12);
+    if (dt.getDay() === 0 || dt.getDay() === 6) continue;
+    const ds = fmtIso(dt);
+    const ex = getOrCreateDay(ds);
+    applyDayEdit(ex, { ...ex, nonInPet: list }, false, false);
+  }
+  closeModal("nonPetModal");
+  renderAll();
+  pushToCloud();
+  toast(`🏥 Rotazione reparti aggiornata per ${ymString()}!`);
+}
+
+function openReconcileModal() {
+  const first = `${currentYear}-${String(currentMonth + 1).padStart(2, "0")}-01`;
+  const lastD = new Date(currentYear, currentMonth + 1, 0).getDate();
+  const last = `${currentYear}-${String(currentMonth + 1).padStart(2, "0")}-${String(lastD).padStart(2, "0")}`;
+  document.getElementById("recStart").value = first;
+  document.getElementById("recEnd").value = last;
+  document.getElementById("reconcileModal").classList.add("open");
+}
+
+async function executeReconcile() {
+  if (!appsScriptUrl) { toast("Imposta prima l'URL Google Apps Script in Impostazioni."); return; }
+  const s = document.getElementById("recStart").value, e = document.getElementById("recEnd").value;
+  closeModal("reconcileModal");
+  toast("Importazione turni dal Calendario Master...");
+  try {
+    const resp = await fetch(`${appsScriptUrl}?action=reconcile&start=${s}&end=${e}`);
+    const data = await resp.json();
+    if (!data.ok) throw new Error(data.error);
+    const map = new Map(dataset.turni.map(t => [t.data, t]));
+    for (const imp of (data.turni || [])) {
+      const ex = map.get(imp.data);
+      map.set(imp.data, {
+        ...imp,
+        nonInPet: ex?.nonInPet || [],
+        malattia: ex?.malattia || [],
+        note: imp.note || ex?.note || ""
+      });
+    }
+    dataset.turni = Array.from(map.values()).sort((a, b) => a.data.localeCompare(b.data));
+    dirty = true;
+    renderAll();
+    pushToCloud();
+    toast(`✅ Riallineati ${(data.turni||[]).length} giorni dal Calendario Master!`);
+  } catch (err) {
+    toast("Errore riallineamento: " + err.message);
+  }
 }
 
 async function executeCalendarSync() {
