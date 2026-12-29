@@ -1990,11 +1990,18 @@ async function executeReconcile() {
     const data = await resp.json();
     if (!data.ok) throw new Error(data.error);
     const map = new Map(dataset.turni.map(t => [t.data, t]));
+    const petByMonth = data.petByMonth || {};
+    const activeSigle = dataset.staff.filter(st => st.attivo).map(st => st.sigla);
     for (const imp of (data.turni || [])) {
       const ex = map.get(imp.data);
+      const ym = imp.data.slice(0, 7);
+      const petList = petByMonth[ym];
+      const computedNonPet = (petList && petList.length)
+        ? activeSigle.filter(sig => !petList.some(p => p.toUpperCase() === sig.toUpperCase())).sort()
+        : (ex?.nonInPet || []);
       map.set(imp.data, {
         ...imp,
-        nonInPet: ex?.nonInPet || [],
+        nonInPet: computedNonPet,
         malattia: ex?.malattia || [],
         note: imp.note || ex?.note || ""
       });
