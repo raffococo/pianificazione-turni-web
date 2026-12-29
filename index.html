@@ -1597,9 +1597,11 @@ function renderEditorContent() {
     const isLck = edLocked.has(p.key);
     const avs = evaluateAvailability(edDraft, p.key, edLayout);
     const opts = [`<option value="">— Vuoto —</option>`].concat(avs.map(a => {
-      const icon = a.level === 0 ? "🟢" : a.level === 1 ? "🟡" : "🔴";
+      const isSelected = curVal === a.sigla;
+      const isBlocked = a.level === 2 && !isSelected;
+      const icon = a.level === 0 ? "🟢" : a.level === 1 ? "🟡" : "🚫";
       const extra = a.reasons.length ? ` • ${a.reasons.join(", ")}` : "";
-      return `<option value="${a.sigla}" ${curVal === a.sigla ? "selected" : ""}>${icon} ${a.sigla} (Mese: ${a.slotCount} / Tot: ${a.tot})${extra}</option>`;
+      return `<option value="${a.sigla}" ${isSelected ? "selected" : ""} ${isBlocked ? "disabled" : ""}>${icon} ${a.sigla} (Mese: ${a.slotCount} / Tot: ${a.tot})${extra}</option>`;
     })).join("");
     return `<label class="field">
       <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -1639,7 +1641,15 @@ function renderMultiChips(elId, prop) {
 
 function toggleMulti(prop, sig) {
   const arr = edDraft[prop] || [];
-  edDraft[prop] = arr.includes(sig) ? arr.filter(x => x !== sig) : [...arr, sig].sort();
+  const adding = !arr.includes(sig);
+  edDraft[prop] = adding ? [...arr, sig].sort() : arr.filter(x => x !== sig);
+  // If adding to Ferie, Malattia, or Non in PET, clear from any shift slot on that day
+  if (adding && (prop === "ferie" || prop === "malattia" || prop === "nonInPet")) {
+    ["anam1","anam2","anam3","ref4","ref5"].forEach(k => {
+      if ((edDraft[k] || "").trim().toUpperCase() === sig.toUpperCase()) edDraft[k] = "";
+    });
+    edDraft.aggiuntivo = (edDraft.aggiuntivo || []).filter(x => x.toUpperCase() !== sig.toUpperCase());
+  }
   renderEditorContent();
 }
 
