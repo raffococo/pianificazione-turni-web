@@ -31,7 +31,7 @@
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.45;
+      line-height: 1.42;
     }
     header {
       background: linear-gradient(135deg, var(--primary), var(--teal));
@@ -74,7 +74,6 @@
     .btn-teal:hover { filter: brightness(1.1); }
     .btn-outline { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
     .btn-outline:hover { background: var(--surface-2); }
-    .btn-danger { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
     .btn-sm { padding: 5px 10px; font-size: 12px; }
 
     nav.tabs {
@@ -94,9 +93,8 @@
     }
     .tab-btn.active { background: var(--primary-light); color: var(--primary); }
 
-    main { max-width: 1400px; margin: 18px auto; padding: 0 18px 60px; }
+    main { max-width: 1440px; margin: 16px auto; padding: 0 18px 60px; }
 
-    /* Auth Card */
     .auth-wrap {
       max-width: 420px;
       margin: 48px auto;
@@ -110,27 +108,28 @@
     .auth-wrap p { margin: 0 0 18px; font-size: 13px; color: var(--muted); }
 
     .banner {
-      padding: 12px 16px;
+      padding: 10px 14px;
       border-radius: var(--radius);
-      margin-bottom: 14px;
-      font-size: 13px;
+      margin-bottom: 12px;
+      font-size: 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
     .banner-info { background: #e0f2fe; color: #075985; border: 1px solid #bae6fd; }
     .banner-warn { background: #ffedd5; color: #9a3412; border: 1px solid #fed7aa; }
+    .banner-err  { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
 
     .toolbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       background: var(--surface);
-      padding: 12px 16px;
+      padding: 10px 14px;
       border-radius: var(--radius);
       border: 1px solid var(--border);
-      margin-bottom: 16px;
+      margin-bottom: 12px;
       box-shadow: var(--shadow);
       flex-wrap: wrap;
       gap: 10px;
@@ -145,7 +144,7 @@
     .segmented button {
       background: transparent;
       color: var(--muted);
-      padding: 6px 12px;
+      padding: 6px 11px;
       border-radius: 7px;
       font-size: 12px;
     }
@@ -154,19 +153,38 @@
       color: var(--primary);
       box-shadow: 0 1px 4px rgba(0,0,0,0.08);
     }
-    .nav-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .nav-title { font-size: 16px; font-weight: 700; min-width: 190px; text-align: center; text-transform: capitalize; }
+    .nav-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .nav-title { font-size: 15px; font-weight: 700; min-width: 185px; text-align: center; text-transform: capitalize; }
+
+    /* Highlight bar */
+    .highlight-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .hl-pill {
+      padding: 4px 9px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .hl-pill.active { background: var(--teal); color: #fff; border-color: var(--teal); }
 
     /* Weekly 5-column Board (Mon-Fri) */
     .week-board {
       display: grid;
-      grid-template-columns: repeat(5, minmax(210px, 1fr));
+      grid-template-columns: repeat(5, minmax(220px, 1fr));
       gap: 12px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       overflow-x: auto;
-    }
-    @media (max-width: 1120px) {
-      .week-board { grid-template-columns: repeat(5, minmax(220px, 1fr)); padding-bottom: 6px; }
     }
     .day-col {
       background: var(--surface);
@@ -189,23 +207,82 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 6px;
     }
     .day-col.closed .day-col-hdr { background: #ffedd5; }
-    .day-col-body { padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
-    .slot-line {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 5px 8px;
-      border-radius: 8px;
+    .day-col-body { padding: 10px 11px; display: flex; flex-direction: column; gap: 7px; flex: 1; }
+
+    /* Paired Shift Card inside Day Column */
+    .pair-card {
+      padding: 7px 9px;
+      border-radius: 9px;
       background: var(--bg);
-      font-size: 12px;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--anam);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: all 0.15s ease;
     }
-    .slot-line .lbl { font-weight: 700; font-size: 11px; color: var(--muted); }
-    .slot-line.anam { border-left: 3px solid var(--anam); }
-    .slot-line.ref  { border-left: 3px solid var(--ref); }
-    .slot-line .val { font-weight: 700; color: var(--text); }
-    .slot-line .val.empty { color: #cbd5e1; font-weight: 400; }
+    .pair-card.late { border-left-color: var(--ref); }
+    .pair-card.split { border-left-color: var(--teal); }
+    .pair-card.highlighted {
+      background: #ccfbf1;
+      border-color: var(--teal);
+      box-shadow: 0 0 0 2px rgba(0, 131, 143, 0.25);
+    }
+    .pair-card.conflict {
+      background: #fef2f2;
+      border-color: #fca5a5;
+    }
+    .pair-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .pair-time { font-size: 11px; font-weight: 700; color: var(--muted); }
+    .pair-doc { font-size: 14px; font-weight: 800; color: var(--primary); }
+    .pair-doc.empty { color: #cbd5e1; font-weight: 400; }
+    .pair-sub { font-size: 10.5px; color: var(--muted); }
+    .pair-warn { font-size: 10.5px; color: #b91c1c; font-weight: 600; margin-top: 2px; }
+
+    .conflict-badge {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* Calendar Timeline View (07:45 - 18:00) */
+    .timeline-wrap {
+      position: relative;
+      height: 520px;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 49px,
+        rgba(203, 213, 225, 0.45) 50px
+      );
+      border-radius: 8px;
+      margin-top: 4px;
+    }
+    .tl-block {
+      position: absolute;
+      left: 2px;
+      right: 2px;
+      border-radius: 6px;
+      padding: 3px 6px;
+      font-size: 10.5px;
+      line-height: 1.2;
+      overflow: hidden;
+      border-left: 3px solid transparent;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .tl-anam { background: rgba(37,99,235,0.16); color: #1e3a8a; border-left-color: var(--anam); left: 2px; right: 50%; }
+    .tl-ref  { background: rgba(220,38,38,0.15); color: #7f1d1d; border-left-color: var(--ref); left: 51%; right: 2px; }
+    .tl-cal  { background: rgba(245,158,11,0.22); color: #78350f; border-left-color: var(--cer); z-index: 3; }
+    .tl-pref { background: rgba(124,58,237,0.18); color: #4c1d95; border-left-color: var(--pref); z-index: 4; }
+    .tl-block.highlighted { outline: 2px solid var(--teal); z-index: 5; font-weight: 700; }
 
     .week-summary-card {
       background: var(--surface);
@@ -225,7 +302,9 @@
       display: flex;
       align-items: center;
       gap: 6px;
+      cursor: pointer;
     }
+    .week-doc-pill.highlighted { background: #ccfbf1; border-color: var(--teal); }
     .week-doc-pill strong { color: var(--primary); }
     .week-doc-pill .cnt {
       background: var(--primary);
@@ -276,7 +355,7 @@
       display: inline-block;
       padding: 2px 7px;
       border-radius: 6px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       margin: 1px 2px;
       white-space: nowrap;
@@ -326,9 +405,9 @@
     .modal {
       background: var(--surface);
       border-radius: 14px;
-      max-width: 640px;
+      max-width: 680px;
       width: 100%;
-      max-height: 90vh;
+      max-height: 92vh;
       overflow-y: auto;
       padding: 20px;
       box-shadow: 0 20px 50px rgba(0,0,0,0.25);
@@ -336,7 +415,7 @@
     .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     .modal-header h2 { margin: 0; font-size: 18px; }
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 620px) { .form-grid { grid-template-columns: 1fr; } }
     label.field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--muted); }
     input[type="text"], input[type="email"], input[type="password"], input[type="date"], select {
       padding: 9px 11px;
@@ -346,6 +425,17 @@
       font-family: inherit;
       background: #fff;
       color: var(--text);
+    }
+    .swap-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: var(--surface-2);
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
     }
     .multi-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); }
     .toggle-chip {
@@ -426,9 +516,15 @@
     <!-- TAB 1: TURNI -->
     <section id="tab-turni">
       <div class="toolbar">
-        <div class="segmented">
-          <button id="viewWeekBtn" class="active" onclick="setTurniView('week')">📅 Settimana (Lun–Ven)</button>
-          <button id="viewMonthBtn" onclick="setTurniView('month')">🗓️ Mese intero</button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <div class="segmented">
+            <button id="viewWeekBtn" class="active" onclick="setTurniView('week')">📅 Settimana (Lun–Ven)</button>
+            <button id="viewMonthBtn" onclick="setTurniView('month')">🗓️ Mese</button>
+          </div>
+          <div class="segmented" id="weekSubModeSeg">
+            <button id="subPairsBtn" class="active" onclick="setWeekSubMode('pairs')">👥 Coppie Orarie</button>
+            <button id="subTimelineBtn" onclick="setWeekSubMode('timeline')">🕒 Calendario 07:45–18</button>
+          </div>
         </div>
 
         <div class="nav-group">
@@ -439,12 +535,15 @@
         </div>
 
         <div style="display:flex; gap:6px; flex-wrap:wrap;" id="weekQuickActions">
-          <button class="btn-outline btn-sm" onclick="autoFillCurrentWeek(3)">✨ Suggerisci (3)</button>
-          <button class="btn-outline btn-sm" onclick="autoFillCurrentWeek(4)">✨ Suggerisci (4)</button>
-          <button class="btn-outline btn-sm" onclick="autoFillCurrentWeek(5)">✨ Suggerisci (5)</button>
-          <button class="btn-teal btn-sm" onclick="openCalSyncModal()">📅 Sincronizza Calendario</button>
+          <button class="btn-outline btn-sm" onclick="autoFillCurrentWeek(3)">✨ Sugg. 3</button>
+          <button class="btn-outline btn-sm" onclick="autoFillCurrentWeek(4)">✨ Sugg. 4</button>
+          <button class="btn-outline btn-sm" onclick="autoFillCurrentWeek(5)">✨ Sugg. 5</button>
+          <button class="btn-teal btn-sm" onclick="openCalSyncModal()">📅 Sync Calendario</button>
         </div>
       </div>
+
+      <!-- Highlight Doctor Bar -->
+      <div class="highlight-bar" id="highlightBar"></div>
 
       <div id="turniContainer"></div>
     </section>
@@ -519,12 +618,21 @@
         <button class="btn-outline btn-sm" onclick="closeModal('dayModal')">✕</button>
       </div>
     </div>
-    <div id="dayEventsBox" style="margin-bottom:12px;"></div>
-    <div style="margin-bottom:12px; display:flex; align-items:center; gap:8px;">
-      <span style="font-size:12px; font-weight:700; color:var(--muted);">Layout:</span>
-      <button class="btn-outline btn-sm" id="layBtn3" onclick="setEditorLayout(3)">3 turni</button>
-      <button class="btn-outline btn-sm" id="layBtn4" onclick="setEditorLayout(4)">4 turni</button>
-      <button class="btn-outline btn-sm" id="layBtn5" onclick="setEditorLayout(5)">5 turni</button>
+    <div id="dayEventsBox" style="margin-bottom:10px;"></div>
+    <div style="margin-bottom:10px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+      <span style="font-size:12px; font-weight:700; color:var(--muted);">Medici in turno:</span>
+      <button class="btn-outline btn-sm" id="layBtn3" onclick="setEditorLayout(3)">3 medici</button>
+      <button class="btn-outline btn-sm" id="layBtn4" onclick="setEditorLayout(4)">4 medici</button>
+      <button class="btn-outline btn-sm" id="layBtn5" onclick="setEditorLayout(5)">5 medici</button>
+    </div>
+
+    <!-- Quick 1-click Swap Bar -->
+    <div class="swap-box">
+      <strong>⇄ Scambio rapido:</strong>
+      <select id="swapA" style="padding:4px 8px; font-size:12px;"></select>
+      <span>↔</span>
+      <select id="swapB" style="padding:4px 8px; font-size:12px;"></select>
+      <button class="btn-outline btn-sm" onclick="swapEditorSlots()">Inverti</button>
     </div>
 
     <div class="form-grid" id="slotsForm"></div>
@@ -588,6 +696,29 @@ const ORARI_LAYOUT = {
   4: { ANAM1:[465,585], ANAM2:[585,705], ANAM3:[705,825], ANAM4:[825,960], REF1:[510,705], REF2:[705,825], REF3:[825,945], REF4:[945,1080] },
   5: { ANAM1:[465,570], ANAM2:[570,675], ANAM3:[675,780], ANAM4:[780,870], ANAM5:[870,960], REF1:[510,675], REF2:[675,780], REF3:[780,870], REF4:[870,960], REF5:[960,1080] }
 };
+
+// Real paired calendar schedules per layout (human-intuitive!)
+const PAIRED_SLOTS = {
+  3: [
+    { key:"ANAM1", prop:"anam1", span:"🌅 07:45–15:30", detail:"Anam1 (07:45) + REF2 (12:30)", style:"early" },
+    { key:"ANAM2", prop:"anam2", span:"🌆 10:30–18:00", detail:"Anam2 (10:30) + REF3 (15:30)", style:"late"  },
+    { key:"ANAM3", prop:"anam3", span:"💉 08:30–16:00", detail:"REF1 (08:30) + Anam3 (13:30)", style:"split" }
+  ],
+  4: [
+    { key:"ANAM1", prop:"anam1", span:"🌅 07:45–13:45", detail:"Anam1 (07:45) + REF2 (11:45)", style:"early" },
+    { key:"ANAM2", prop:"anam2", span:"☀️ 09:45–15:45", detail:"Anam2 (09:45) + REF3 (13:45)", style:"early" },
+    { key:"ANAM3", prop:"anam3", span:"🌆 11:45–18:00", detail:"Anam3 (11:45) + REF4 (15:45)", style:"late"  },
+    { key:"REF4",  prop:"ref4",  span:"💉 08:30–16:00", detail:"REF1 (08:30) + Anam4 (13:45)", style:"split" }
+  ],
+  5: [
+    { key:"ANAM1", prop:"anam1", span:"🌅 07:45–13:00", detail:"Anam1 (07:45) + REF2 (11:15)", style:"early" },
+    { key:"ANAM2", prop:"anam2", span:"☀️ 09:30–14:30", detail:"Anam2 (09:30) + REF3 (13:00)", style:"early" },
+    { key:"ANAM3", prop:"anam3", span:"🌤️ 11:15–16:00", detail:"Anam3 (11:15) + REF4 (14:30)", style:"early" },
+    { key:"REF4",  prop:"ref4",  span:"🌆 13:00–18:00", detail:"Anam4 (13:00) + REF5 (16:00)", style:"late"  },
+    { key:"REF5",  prop:"ref5",  span:"💉 08:30–16:00", detail:"REF1 (08:30) + Anam5 (14:30)", style:"split" }
+  ]
+};
+
 const NOTE_ESCLUSE_CER = new Set([
   "CHIUSURA PET","PASQUETTA","FESTA DELLA LIBERAZIONE","PRIMO MAGGIO","FESTA DEI LAVORATORI",
   "FESTA DELLA REPUBBLICA","2 GIUGNO","FERRAGOSTO","OGNISSANTI","FESTA","FESTIVO","PET CHIUSA",
@@ -595,11 +726,13 @@ const NOTE_ESCLUSE_CER = new Set([
 ]);
 const KEYWORDS_TUTTI = ["FANTI","SEMINARIO","SEMINARI","AGGIORNAMENTI","MEETING","LINEE GUIDA"];
 
-let session = null; // { access_token, refresh_token, user: { id, email } }
+let session = null;
 let appsScriptUrl = localStorage.getItem("pt_script_url") || "";
 let dataset = { version: 1, updatedAt: "", config: { siglaPersonale: "RC" }, staff: [], turni: [], eventiCalendario: [] };
 
-let turniView = "week"; // "week" (Mon-Fri) or "month"
+let turniView = "week";
+let weekSubMode = "pairs"; // "pairs" or "timeline"
+let highlightDoc = "";
 let activeMonday = getMondayOf(new Date());
 let currentYear = activeMonday.getFullYear();
 let currentMonth = activeMonday.getMonth();
@@ -619,17 +752,18 @@ function toast(msg) {
 function getMondayOf(d) {
   const x = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12);
   const dow = x.getDay();
-  const diff = dow === 0 ? -6 : 1 - dow;
-  x.setDate(x.getDate() + diff);
+  x.setDate(x.getDate() + (dow === 0 ? -6 : 1 - dow));
   return x;
 }
-
 function fmtIso(d) {
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 }
+function fmtMin(m) {
+  return `${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`;
+}
 
 // ==========================================
-// SUPABASE EMAIL + PASSWORD AUTH & CLOUD SYNC
+// SUPABASE AUTH & CLOUD SYNC
 // ==========================================
 function saveSession(s) {
   session = s;
@@ -653,9 +787,7 @@ async function loginWithPassword() {
     if (!resp.ok) throw new Error(data.error_description || data.msg || "Credenziali non valide");
     saveSession({ access_token: data.access_token, refresh_token: data.refresh_token, user: data.user });
     enterApp();
-  } catch (e) {
-    errEl.textContent = e.message;
-  }
+  } catch (e) { errEl.textContent = e.message; }
 }
 
 async function signUpWithPassword() {
@@ -679,9 +811,7 @@ async function signUpWithPassword() {
       errEl.style.color = "var(--ferie)";
       errEl.textContent = "Account creato! Controlla l'email per confermare, poi accedi.";
     }
-  } catch (e) {
-    errEl.textContent = e.message;
-  }
+  } catch (e) { errEl.textContent = e.message; }
 }
 
 async function refreshSessionIfNeeded() {
@@ -743,24 +873,16 @@ async function pullFromCloud(retry = true) {
       const cached = localStorage.getItem("pt_cache");
       if (cached) dataset = JSON.parse(cached);
       renderAll();
-      toast("Account pronto! Apri l'app Android e premi 'Salva Online' oppure importa turni.json.");
+      toast("Account pronto! Accedi una volta dall'app Android per caricare lo storico ufficiale nel Cloud.");
     }
-  } catch (e) {
-    toast("Errore caricamento Cloud: " + e.message);
-    renderAll();
-  }
+  } catch (e) { toast("Errore caricamento Cloud: " + e.message); renderAll(); }
 }
 
 async function pushToCloud(retry = true) {
   if (!session) return;
   try {
     dataset.updatedAt = new Date().toISOString();
-    const payload = {
-      user_id: session.user.id,
-      dataset: dataset,
-      apps_script_url: appsScriptUrl,
-      updated_at: new Date().toISOString()
-    };
+    const payload = { user_id: session.user.id, dataset, apps_script_url: appsScriptUrl, updated_at: new Date().toISOString() };
     const resp = await fetch(`${SUPABASE_URL}/rest/v1/pianificazione_turni_store?on_conflict=user_id`, {
       method: "POST",
       headers: {
@@ -779,10 +901,8 @@ async function pushToCloud(retry = true) {
     localStorage.setItem("pt_cache", JSON.stringify(dataset));
     dirty = false;
     updateHeaderSub();
-    toast("✅ Turni salvati nel Cloud! Sincronizzati con l'app Android.");
-  } catch (e) {
-    toast("Errore salvataggio Cloud: " + e.message);
-  }
+    toast("✅ Turni salvati nel Cloud!");
+  } catch (e) { toast("Errore salvataggio Cloud: " + e.message); }
 }
 
 function saveSettings() {
@@ -793,14 +913,13 @@ function saveSettings() {
 
 function updateHeaderSub() {
   if (!session) return;
-  const el = document.getElementById("headerSub");
-  el.textContent = dirty
+  document.getElementById("headerSub").textContent = dirty
     ? `⚠️ Modifiche non salvate • ${session.user.email}`
     : `${session.user.email} • ${dataset.turni.length} giorni • ${dataset.eventiCalendario.length} eventi`;
 }
 
 // ==========================================
-// HOLIDAYS & SHIFT LOGIC
+// HOLIDAYS & SHIFT CONFLICT ENGINE
 // ==========================================
 function easterSunday(year) {
   const a = year % 19, b = Math.floor(year / 100), c = year % 100;
@@ -887,12 +1006,9 @@ function eventWindow(ev) {
 
 function computeStats(filterMonth, academicYearStart, dateList) {
   let scoped = dataset.turni;
-  if (dateList) {
-    const set = new Set(dateList);
-    scoped = scoped.filter(t => set.has(t.data));
-  } else if (filterMonth) {
-    scoped = scoped.filter(t => t.data.startsWith(filterMonth));
-  } else if (academicYearStart) {
+  if (dateList) { const set = new Set(dateList); scoped = scoped.filter(t => set.has(t.data)); }
+  else if (filterMonth) scoped = scoped.filter(t => t.data.startsWith(filterMonth));
+  else if (academicYearStart) {
     const s = `${academicYearStart}-11-01`, e = `${academicYearStart + 1}-10-31`;
     scoped = scoped.filter(t => t.data >= s && t.data <= e);
   }
@@ -934,6 +1050,9 @@ function evaluateAvailability(day, fieldKey, layout) {
   const others = { ANAM1: day.anam1, ANAM2: day.anam2, ANAM3: day.anam3, REF4: day.ref4, REF5: day.ref5 };
   delete others[fieldKey];
 
+  // Previous day late-closing doctor (18:00)
+  const prevLateDoc = prevDay ? (prevDay.ref5 ? prevDay.ref4 : prevDay.ref4 ? prevDay.anam3 : prevDay.anam2) : "";
+
   return dataset.staff.filter(s => s.attivo).map(m => {
     const sig = m.sigla;
     let level = 0;
@@ -962,9 +1081,9 @@ function evaluateAvailability(day, fieldKey, layout) {
         reasons.push(ev.titolo);
       }
     }
-    if (fieldKey === "ANAM1" && prevDay && prevDay.ref5 === sig) {
+    if (fieldKey === "ANAM1" && prevLateDoc && prevLateDoc.toUpperCase() === sig.toUpperCase()) {
       if (level === 0) level = 1;
-      reasons.push("Ieri REF5");
+      reasons.push("Ieri chiusura 18:00");
     }
     const st = stMap[sig] || {};
     const slotCount = fieldKey === "ANAM1" ? st.a1 : fieldKey === "ANAM2" ? st.a2 : fieldKey === "ANAM3" ? st.a3 : fieldKey === "REF4" ? st.r4 : st.r5;
@@ -974,6 +1093,24 @@ function evaluateAvailability(day, fieldKey, layout) {
     (b.reasons.some(r => r.startsWith("★")) ? 1 : 0) - (a.reasons.some(r => r.startsWith("★")) ? 1 : 0) ||
     a.slotCount - b.slotCount || a.tot - b.tot || a.sigla.localeCompare(b.sigla)
   );
+}
+
+// Compute conflicts for already-assigned slots on a day (for direct ⚠️ badges on Weekly Board)
+function getDayAssignedConflicts(day) {
+  if (!day || isClosedNote(day.note, day.data)) return {};
+  const layout = day.ref5 ? 5 : day.ref4 ? 4 : 3;
+  const pairs = PAIRED_SLOTS[layout];
+  const out = {};
+  for (const p of pairs) {
+    const doc = (day[p.prop] || "").trim();
+    if (!doc) continue;
+    const avs = evaluateAvailability(day, p.key, layout);
+    const hit = avs.find(a => a.sigla.toUpperCase() === doc.toUpperCase());
+    if (hit && hit.level > 0) {
+      out[p.key] = hit.reasons.filter(r => !r.startsWith("★"));
+    }
+  }
+  return out;
 }
 
 function suggestDayObj(day, layout) {
@@ -996,7 +1133,7 @@ function suggestDayObj(day, layout) {
 }
 
 // ==========================================
-// NAVIGATION & VIEWS (WEEK MON-FRI & MONTH)
+// NAVIGATION & VIEWS
 // ==========================================
 function switchTab(name, btn) {
   ["turni","stats","staff","settings"].forEach(t => {
@@ -1012,7 +1149,20 @@ function setTurniView(v) {
   turniView = v;
   document.getElementById("viewWeekBtn").classList.toggle("active", v === "week");
   document.getElementById("viewMonthBtn").classList.toggle("active", v === "month");
+  document.getElementById("weekSubModeSeg").style.display = v === "week" ? "inline-flex" : "none";
   document.getElementById("weekQuickActions").style.display = v === "week" ? "flex" : "none";
+  renderTurni();
+}
+
+function setWeekSubMode(m) {
+  weekSubMode = m;
+  document.getElementById("subPairsBtn").classList.toggle("active", m === "pairs");
+  document.getElementById("subTimelineBtn").classList.toggle("active", m === "timeline");
+  renderTurni();
+}
+
+function toggleHighlight(sig) {
+  highlightDoc = (highlightDoc === sig) ? "" : sig;
   renderTurni();
 }
 
@@ -1043,24 +1193,66 @@ function changeMonth(delta) {
   renderAll();
 }
 
-function ymString() {
-  return `${currentYear}-${String(currentMonth + 1).padStart(2, "0")}`;
+function ymString() { return `${currentYear}-${String(currentMonth + 1).padStart(2, "0")}`; }
+
+function renderHighlightBar() {
+  const active = dataset.staff.filter(s => s.attivo);
+  const el = document.getElementById("highlightBar");
+  el.innerHTML = `<span>🔍 Evidenzia medico:</span>
+    <span class="hl-pill ${highlightDoc === "" ? "active" : ""}" onclick="toggleHighlight('')">Nessuno</span>
+    ${active.map(s => `<span class="hl-pill ${highlightDoc === s.sigla ? "active" : ""}" onclick="toggleHighlight('${s.sigla}')">${s.sigla}</span>`).join("")}`;
 }
 
 function renderTurni() {
   const dLabel = new Date(currentYear, currentMonth, 1).toLocaleDateString("it-IT", { month: "long", year: "numeric" });
   document.getElementById("statsMonthLabel").textContent = dLabel;
+  renderHighlightBar();
 
   if (turniView === "week") renderWeekBoard();
   else renderMonthTables();
 }
 
+function buildTimelineHtml(t, evs, layout) {
+  const startMin = 465; // 07:45
+  const totalMin = 1080 - 465; // 615 min -> 520px
+  const toTop = m => Math.max(0, Math.round(((m - startMin) / totalMin) * 510));
+  const toH = (s, e) => Math.max(24, Math.round(((e - s) / totalMin) * 510));
+
+  const orari = ORARI_LAYOUT[layout];
+  const slots = {
+    ANAM1: t?.anam1 || "", ANAM2: t?.anam2 || "", ANAM3: t?.anam3 || "",
+    ANAM4: layout >= 4 ? (t?.ref4 || "") : "", ANAM5: layout === 5 ? (t?.ref5 || "") : "",
+    REF1: layout === 5 ? (t?.ref5 || "") : layout === 4 ? (t?.ref4 || "") : (t?.anam3 || ""),
+    REF2: t?.anam1 || "", REF3: t?.anam2 || "",
+    REF4: layout >= 4 ? (t?.anam3 || "") : "", REF5: layout === 5 ? (t?.ref4 || "") : ""
+  };
+
+  let blocks = "";
+  for (const [k, [s, e]] of Object.entries(orari)) {
+    const doc = slots[k];
+    if (!doc) continue;
+    const isAnam = k.startsWith("ANAM");
+    const isHl = highlightDoc && doc.toUpperCase() === highlightDoc.toUpperCase();
+    blocks += `<div class="tl-block ${isAnam ? "tl-anam" : "tl-ref"} ${isHl ? "highlighted" : ""}" style="top:${toTop(s)}px; height:${toH(s,e)}px;">
+      <strong>${isAnam ? "🧑‍⚕️" : "🖥️"} ${k}: ${doc}</strong><br/><span>${fmtMin(s)}–${fmtMin(e)}</span>
+    </div>`;
+  }
+
+  for (const ev of evs) {
+    const win = eventWindow(ev);
+    if (!win) continue;
+    const [s, e] = win;
+    const isPref = ev.sorgente === "PREFERENZE";
+    blocks += `<div class="tl-block ${isPref ? "tl-pref" : "tl-cal"}" style="top:${toTop(Math.max(s, startMin))}px; height:${toH(Math.max(s, startMin), Math.min(e, 1080))}px;">
+      <strong>${isPref ? "★" : "🎓"} ${ev.titolo}</strong>
+    </div>`;
+  }
+  return `<div class="timeline-wrap">${blocks}</div>`;
+}
+
 function renderWeekBoard() {
   const days = [];
-  for (let i = 0; i < 5; i++) {
-    const d = new Date(activeMonday.getFullYear(), activeMonday.getMonth(), activeMonday.getDate() + i, 12);
-    days.push(d);
-  }
+  for (let i = 0; i < 5; i++) days.push(new Date(activeMonday.getFullYear(), activeMonday.getMonth(), activeMonday.getDate() + i, 12));
   const fri = days[4];
   const fmtShort = d => d.toLocaleDateString("it-IT", { day: "numeric", month: "short" });
   document.getElementById("periodLabel").textContent = `${fmtShort(days[0])} – ${fmtShort(fri)} ${fri.getFullYear()}`;
@@ -1081,6 +1273,8 @@ function renderWeekBoard() {
       const noteDisplay = (t?.note || "").trim() || autoHol || "";
       const dow = dt.toLocaleDateString("it-IT", { weekday: "long" });
       const layout = t ? (t.ref5 ? 5 : t.ref4 ? 4 : 3) : 3;
+      const conflicts = getDayAssignedConflicts(t);
+      const conflictCount = Object.keys(conflicts).length;
 
       const evHtml = evs.map(e => {
         const aff = affectedStaffForEvent(e);
@@ -1091,18 +1285,35 @@ function renderWeekBoard() {
         return `<span class="ev-tag ${cls}">${ic}${tm}${e.titolo}${who}</span>`;
       }).join("");
 
-      const slotRow = (lbl, val, cls) =>
-        `<div class="slot-line ${cls}"><span class="lbl">${lbl}</span><span class="val ${val ? "" : "empty"}">${val || "—"}</span></div>`;
-
-      const bodyHtml = closed
-        ? `<div class="banner banner-warn" style="margin:0; justify-content:center; font-weight:700;">🏖️ ${noteDisplay}</div>`
-        : `
+      let bodyHtml = "";
+      if (closed) {
+        bodyHtml = `<div class="banner banner-warn" style="margin:0; justify-content:center; font-weight:700;">🏖️ ${noteDisplay}</div>`;
+      } else if (weekSubMode === "timeline") {
+        bodyHtml = `
           ${evHtml ? `<div>${evHtml}</div>` : ""}
-          ${slotRow("ANAM 1", t?.anam1, "anam")}
-          ${slotRow("ANAM 2", t?.anam2, "anam")}
-          ${slotRow("ANAM 3", t?.anam3, "anam")}
-          ${layout >= 4 ? slotRow("REF 4", t?.ref4, "ref") : ""}
-          ${layout === 5 ? slotRow("REF 5", t?.ref5, "ref") : ""}
+          ${buildTimelineHtml(t, evs, layout)}
+          ${(t?.aggiuntivo||[]).length ? `<div><span class="chip chip-agg">AGG: ${t.aggiuntivo.join(" + ")}</span></div>` : ""}
+          ${(t?.cerebrali||[]).length ? `<div><span class="chip chip-cer">🧠 ${t.cerebrali.join(" + ")}</span></div>` : ""}
+        `;
+      } else {
+        const pairs = PAIRED_SLOTS[layout];
+        const pairsHtml = pairs.map(p => {
+          const doc = t ? (t[p.prop] || "") : "";
+          const isHl = highlightDoc && doc.toUpperCase() === highlightDoc.toUpperCase();
+          const cReasons = conflicts[p.key] || [];
+          return `<div class="pair-card ${p.style} ${isHl ? "highlighted" : ""} ${cReasons.length ? "conflict" : ""}">
+            <div class="pair-top">
+              <span class="pair-time">${p.span}</span>
+              <span class="pair-doc ${doc ? "" : "empty"}">${doc || "—"}</span>
+            </div>
+            <div class="pair-sub">${p.detail}</div>
+            ${cReasons.length ? `<div class="pair-warn">⚠️ ${cReasons.join(" • ")}</div>` : ""}
+          </div>`;
+        }).join("");
+
+        bodyHtml = `
+          ${evHtml ? `<div>${evHtml}</div>` : ""}
+          ${pairsHtml}
           ${(t?.aggiuntivo||[]).length ? `<div><span class="chip chip-agg">AGG: ${t.aggiuntivo.join(" + ")}</span></div>` : ""}
           ${(t?.cerebrali||[]).length ? `<div><span class="chip chip-cer">🧠 ${t.cerebrali.join(" + ")}</span></div>` : ""}
           ${((t?.ferie||[]).length || (t?.malattia||[]).length) ? `<div>
@@ -1111,11 +1322,15 @@ function renderWeekBoard() {
           </div>` : ""}
           ${noteDisplay ? `<div style="font-size:11px; color:var(--muted);">📝 ${noteDisplay}</div>` : ""}
         `;
+      }
 
       return `<div class="day-col ${closed ? "closed" : ""} ${ds === todayIso ? "today" : ""}" onclick="openDayModal('${ds}')">
         <div class="day-col-hdr">
           <strong style="text-transform:capitalize;">${dow} ${dt.getDate()}</strong>
-          <span style="font-size:11px; color:var(--muted);">${closed ? "Chiuso" : `L${layout}`}</span>
+          <div style="display:flex; align-items:center; gap:4px;">
+            ${conflictCount > 0 ? `<span class="conflict-badge">⚠️ ${conflictCount}</span>` : ""}
+            <span style="font-size:11px; color:var(--muted);">${closed ? "Chiuso" : `${layout} med.`}</span>
+          </div>
         </div>
         <div class="day-col-body">${bodyHtml}</div>
       </div>`;
@@ -1129,11 +1344,12 @@ function renderWeekBoard() {
   weekStats.sort((a, b) => b.tot - a.tot || a.sigla.localeCompare(b.sigla));
 
   const summaryHtml = `<div class="week-summary-card">
-    <h3>📊 Riepilogo Turni di questa Settimana (Lun–Ven) vs Mese</h3>
+    <h3>📊 Riepilogo Turni di questa Settimana (Lun–Ven) vs Mese <span style="font-weight:400; font-size:12px; color:var(--muted);">(clicca un medico per evidenziarlo)</span></h3>
     <div class="week-pills">
       ${weekStats.map(r => {
         const ms = monthStatsMap[r.sigla] || { tot: 0 };
-        return `<div class="week-doc-pill">
+        const isHl = highlightDoc === r.sigla;
+        return `<div class="week-doc-pill ${isHl ? "highlighted" : ""}" onclick="toggleHighlight('${r.sigla}')">
           <strong>${r.sigla}</strong>
           <span class="cnt">${r.tot} sett</span>
           <span style="color:var(--muted); font-size:11px;">(${ms.tot} mese${r.cer ? ` • 🧠${r.cer}` : ""}${r.fer ? ` • 🏖️${r.fer}` : ""})</span>
@@ -1176,17 +1392,18 @@ function renderMonthTables() {
       <div class="week-header">
         <h3>Settimana ${wIdx++} (dal ${monStr})</h3>
         <div style="display:flex; gap:6px;">
-          <button class="btn-outline btn-sm" onclick="focusWeek('${monStr}')">🔍 Apri Settimana</button>
-          <button class="btn-outline btn-sm" onclick="autoFillWeek('${monStr}', 4)">✨ Suggerisci (4)</button>
-          <button class="btn-outline btn-sm" onclick="autoFillWeek('${monStr}', 5)">✨ Suggerisci (5)</button>
+          <button class="btn-outline btn-sm" onclick="focusWeek('${monStr}')">🔍 Apri Vista Settimana</button>
+          <button class="btn-outline btn-sm" onclick="autoFillWeek('${monStr}', 4)">✨ Sugg. 4</button>
+          <button class="btn-outline btn-sm" onclick="autoFillWeek('${monStr}', 5)">✨ Sugg. 5</button>
         </div>
       </div>
       <div class="grid-table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Giorno</th><th>Anam 1</th><th>Anam 2</th><th>Anam 3</th><th>REF 4</th><th>REF 5</th>
-              <th>Aggiuntivo</th><th>🧠 Cerebrali</th><th>Ferie / Malattia</th><th>Eventi & Preferenze</th><th>Note</th>
+              <th>Giorno</th><th>🌅 Mattina (A1+R2)</th><th>☀️ Centrale (A2+R3)</th><th>🌤️ Mid (A3+R4/R1)</th>
+              <th>🌆 Chiusura (A4+R5/R1)</th><th>💉 Spezzato (R1+A5)</th>
+              <th>Aggiuntivo</th><th>🧠 Cer</th><th>Ferie/Mal</th><th>Eventi & Preferenze</th><th>Note</th>
             </tr>
           </thead>
           <tbody>
@@ -1198,6 +1415,8 @@ function renderMonthTables() {
               const closed = (t && isClosedNote(t.note, ds)) || Boolean(autoHol);
               const noteDisplay = (t?.note || "").trim() || autoHol || "";
               const dowLabel = dt.toLocaleDateString("it-IT", { weekday: "short" }).toUpperCase();
+              const conflicts = getDayAssignedConflicts(t);
+              const cCount = Object.keys(conflicts).length;
               const evHtml = evs.map(e => {
                 const aff = affectedStaffForEvent(e);
                 const cls = e.sorgente === "PREFERENZE" ? "ev-pref" : "ev-cal";
@@ -1208,7 +1427,7 @@ function renderMonthTables() {
               }).join("");
               return `
                 <tr class="clickable-row ${closed ? "closed-row" : ""}" onclick="openDayModal('${ds}')">
-                  <td><span class="day-badge ${closed ? "closed" : ""}">${dowLabel} ${dt.getDate()}</span></td>
+                  <td><span class="day-badge ${closed ? "closed" : ""}">${dowLabel} ${dt.getDate()}</span> ${cCount ? `<span class="conflict-badge">⚠️ ${cCount}</span>` : ""}</td>
                   <td>${t?.anam1 ? `<span class="chip chip-anam">${t.anam1}</span>` : "—"}</td>
                   <td>${t?.anam2 ? `<span class="chip chip-anam">${t.anam2}</span>` : "—"}</td>
                   <td>${t?.anam3 ? `<span class="chip chip-anam">${t.anam3}</span>` : "—"}</td>
@@ -1231,17 +1450,11 @@ function renderMonthTables() {
   }
 }
 
-function focusWeek(monStr) {
-  activeMonday = new Date(monStr + "T12:00:00");
-  setTurniView("week");
-}
-
-function autoFillCurrentWeek(layout) {
-  autoFillWeek(fmtIso(activeMonday), layout);
-}
+function focusWeek(monStr) { activeMonday = new Date(monStr + "T12:00:00"); setTurniView("week"); }
+function autoFillCurrentWeek(layout) { autoFillWeek(fmtIso(activeMonday), layout); }
 
 // ==========================================
-// DAY EDITOR & AUTOMATIONS
+// DAY EDITOR WITH PAIRED LABELS & QUICK SWAP
 // ==========================================
 function getOrCreateDay(ds) {
   const existing = dataset.turni.find(t => t.data === ds);
@@ -1281,17 +1494,27 @@ function renderEditorContent() {
   evs.forEach(e => info.push(`${e.sorgente==="PREFERENZE"?"★":"🎓"} ${e.oraInizio||"Giorno"} ${e.titolo} [${affectedStaffForEvent(e).join(",") || "—"}]`));
   box.innerHTML = info.length ? `<div class="banner banner-info" style="flex-direction:column; align-items:flex-start; gap:4px; margin-bottom:0;">${info.map(x=>`<span>${x}</span>`).join("")}</div>` : "";
 
-  const fields = edLayout === 5 ? ["ANAM1","ANAM2","ANAM3","REF4","REF5"] : edLayout === 4 ? ["ANAM1","ANAM2","ANAM3","REF4"] : ["ANAM1","ANAM2","ANAM3"];
-  const keyMap = { ANAM1:"anam1", ANAM2:"anam2", ANAM3:"anam3", REF4:"ref4", REF5:"ref5" };
-  document.getElementById("slotsForm").innerHTML = fields.map(f => {
-    const curVal = edDraft[keyMap[f]] || "";
-    const avs = evaluateAvailability(edDraft, f, edLayout);
+  const pairs = PAIRED_SLOTS[edLayout];
+
+  // Populate Swap dropdowns
+  const swapOpts = pairs.map((p, idx) => `<option value="${p.prop}">${p.span} (${edDraft[p.prop] || "—"})</option>`).join("");
+  const sA = document.getElementById("swapA"), sB = document.getElementById("swapB");
+  const prevA = sA.value, prevB = sB.value;
+  sA.innerHTML = swapOpts; sB.innerHTML = swapOpts;
+  if (pairs.some(p => p.prop === prevA)) sA.value = prevA;
+  if (pairs.some(p => p.prop === prevB)) sB.value = prevB;
+  else if (pairs.length > 1) sB.value = pairs[1].prop;
+
+  // Render Paired Shift dropdowns with traffic-light availability
+  document.getElementById("slotsForm").innerHTML = pairs.map(p => {
+    const curVal = edDraft[p.prop] || "";
+    const avs = evaluateAvailability(edDraft, p.key, edLayout);
     const opts = [`<option value="">— Vuoto —</option>`].concat(avs.map(a => {
       const icon = a.level === 0 ? "🟢" : a.level === 1 ? "🟡" : "🔴";
       const extra = a.reasons.length ? ` • ${a.reasons.join(", ")}` : "";
       return `<option value="${a.sigla}" ${curVal === a.sigla ? "selected" : ""}>${icon} ${a.sigla} (Mese: ${a.slotCount} / Tot: ${a.tot})${extra}</option>`;
     })).join("");
-    return `<label class="field">${f}<select onchange="onSlotChange('${keyMap[f]}', this.value)">${opts}</select></label>`;
+    return `<label class="field">${p.span} <span style="font-weight:400; font-size:11px;">${p.detail}</span><select onchange="onSlotChange('${p.prop}', this.value)">${opts}</select></label>`;
   }).join("");
 
   renderMultiChips("chipsAgg", "aggiuntivo");
@@ -1299,6 +1522,17 @@ function renderEditorContent() {
   renderMultiChips("chipsFer", "ferie");
   renderMultiChips("chipsMal", "malattia");
   renderMultiChips("chipsNonPet", "nonInPet");
+}
+
+function swapEditorSlots() {
+  const a = document.getElementById("swapA").value;
+  const b = document.getElementById("swapB").value;
+  if (!a || !b || a === b) return;
+  const tmp = edDraft[a];
+  edDraft[a] = edDraft[b];
+  edDraft[b] = tmp;
+  renderEditorContent();
+  toast("Turni scambiati!");
 }
 
 function onSlotChange(prop, val) { edDraft[prop] = val; renderEditorContent(); }
@@ -1373,11 +1607,11 @@ function autoFillWeek(monStr, layout) {
     applyDayEdit(ex, sug, false, false);
   }
   renderAll();
-  toast(`Settimana dal ${monStr} compilata (Layout ${layout})! Premi 'Salva Online' per sincronizzare.`);
+  toast(`Settimana dal ${monStr} compilata (${layout} medici)! Premi 'Salva Online' per sincronizzare.`);
 }
 
 // ==========================================
-// STATS & STAFF
+// STATS, STAFF & CALENDAR SYNC
 // ==========================================
 function setStatsMode(m) {
   statsMode = m;
@@ -1457,9 +1691,6 @@ function addStaffPrompt() {
   dirty = true; pushToCloud(); renderStaff();
 }
 
-// ==========================================
-// CALENDAR SYNC (MANUAL + DATE RANGE + CONFIRM)
-// ==========================================
 function openCalSyncModal() {
   if (turniView === "week") {
     const fri = new Date(activeMonday.getFullYear(), activeMonday.getMonth(), activeMonday.getDate() + 4, 12);
@@ -1541,7 +1772,6 @@ function importJsonFile(ev) {
 function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 function renderAll() { renderTurni(); renderStats(); renderStaff(); updateHeaderSub(); }
 
-// Boot
 const savedSess = localStorage.getItem("pt_sb_session");
 if (savedSess) {
   try { session = JSON.parse(savedSess); if (session?.access_token) enterApp(); } catch {}
