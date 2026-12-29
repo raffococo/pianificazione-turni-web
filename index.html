@@ -840,6 +840,11 @@ function getMondayOf(d) {
 function fmtIso(d) {
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 }
+function fmtIt(iso) {
+  if (!iso || !iso.includes("-")) return iso || "";
+  const [y, m, d] = iso.split("-");
+  return `${d}-${m}-${y}`;
+}
 function fmtMin(m) {
   return `${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`;
 }
@@ -1502,7 +1507,7 @@ function renderMonthTables() {
     block.className = "week-block";
     block.innerHTML = `
       <div class="week-header">
-        <h3>Settimana ${wIdx++} (dal ${monStr})</h3>
+        <h3>Settimana ${wIdx++} (dal ${fmtIt(monStr)})</h3>
         <div style="display:flex; gap:6px;">
           <button class="btn-outline btn-sm" onclick="focusWeek('${monStr}')">🔍 Apri Vista Settimana</button>
           <button class="btn-outline btn-sm" onclick="autoFillWeek('${monStr}', 4)">✨ Sugg. 4</button>
@@ -1513,8 +1518,7 @@ function renderMonthTables() {
         <table>
           <thead>
             <tr>
-              <th>Giorno</th><th>🌅 Mattina (A1+R2)</th><th>☀️ Centrale (A2+R3)</th><th>🌤️ Mid (A3+R4/R1)</th>
-              <th>🌆 Chiusura (A4+R5/R1)</th><th>💉 Spezzato (R1+A5)</th>
+              <th>Giorno</th><th>Turno 1</th><th>Turno 2</th><th>Turno 3</th><th>Turno 4</th><th>Turno 5</th>
               <th>Aggiuntivo</th><th>🧠 Cer</th><th>Ferie/Mal</th><th>Eventi & Preferenze</th><th>Note</th>
             </tr>
           </thead>
@@ -1527,6 +1531,8 @@ function renderMonthTables() {
               const closed = (t && isClosedNote(t.note, ds)) || Boolean(autoHol);
               const noteDisplay = (t?.note || "").trim() || autoHol || "";
               const dowLabel = dt.toLocaleDateString("it-IT", { weekday: "short" }).toUpperCase();
+              const layout = t ? (t.ref5 ? 5 : t.ref4 ? 4 : 3) : 3;
+              const pairs = PAIRED_SLOTS[layout];
               const conflicts = getDayAssignedConflicts(t);
               const cCount = Object.keys(conflicts).length;
               const evHtml = evs.map(e => {
@@ -1537,14 +1543,30 @@ function renderMonthTables() {
                 const who = aff.length ? ` [${aff.length >= activeCount ? "TUTTI" : aff.join(",")}]` : "";
                 return `<span class="ev-tag ${cls}">${ic}${tm}${e.titolo}${who}</span>`;
               }).join("");
+
+              const renderCell = (idx) => {
+                if (closed || !t || idx >= pairs.length) return "—";
+                const p = pairs[idx];
+                const doc = (t[p.prop] || "").trim();
+                if (!doc) return "—";
+                const isHl = highlightDoc && doc.toUpperCase() === highlightDoc.toUpperCase();
+                const hasConf = (conflicts[p.key] || []).length > 0;
+                const chipCls = p.style === "late" ? "chip-ref" : p.style === "split" ? "chip-agg" : "chip-anam";
+                const shortSpan = p.span.replace(/^[^\d]+/, "");
+                return `<div title="${p.detail}" style="display:inline-flex; flex-direction:column; align-items:flex-start; gap:1px; padding:3px 6px; border-radius:7px; ${isHl ? "background:#ccfbf1; outline:2px solid var(--teal);" : hasConf ? "background:#fef2f2; outline:1px solid #fca5a5;" : ""}">
+                  <span class="chip ${chipCls}" style="margin:0;">${hasConf ? "⚠️ " : ""}${doc}</span>
+                  <span style="font-size:10px; color:var(--muted); white-space:nowrap;">${shortSpan}</span>
+                </div>`;
+              };
+
               return `
                 <tr class="clickable-row ${closed ? "closed-row" : ""}" onclick="openDayModal('${ds}')">
-                  <td><span class="day-badge ${closed ? "closed" : ""}">${dowLabel} ${dt.getDate()}</span> ${cCount ? `<span class="conflict-badge">⚠️ ${cCount}</span>` : ""}</td>
-                  <td>${t?.anam1 ? `<span class="chip chip-anam">${t.anam1}</span>` : "—"}</td>
-                  <td>${t?.anam2 ? `<span class="chip chip-anam">${t.anam2}</span>` : "—"}</td>
-                  <td>${t?.anam3 ? `<span class="chip chip-anam">${t.anam3}</span>` : "—"}</td>
-                  <td>${t?.ref4 ? `<span class="chip chip-ref">${t.ref4}</span>` : "—"}</td>
-                  <td>${t?.ref5 ? `<span class="chip chip-ref">${t.ref5}</span>` : "—"}</td>
+                  <td style="white-space:nowrap;"><span class="day-badge ${closed ? "closed" : ""}">${dowLabel} ${fmtIt(ds)}</span> ${cCount ? `<span class="conflict-badge">⚠️ ${cCount}</span>` : ""}</td>
+                  <td>${renderCell(0)}</td>
+                  <td>${renderCell(1)}</td>
+                  <td>${renderCell(2)}</td>
+                  <td>${renderCell(3)}</td>
+                  <td>${renderCell(4)}</td>
                   <td>${(t?.aggiuntivo||[]).map(x => `<span class="chip chip-agg">${x}</span>`).join("") || "—"}</td>
                   <td>${(t?.cerebrali||[]).map(x => `<span class="chip chip-cer">${x}</span>`).join("") || "—"}</td>
                   <td>
@@ -1582,7 +1604,7 @@ function openDayModal(ds) {
   edDraft = getOrCreateDay(ds);
   edLayout = edDraft.ref5 ? 5 : edDraft.ref4 ? 4 : 3;
   edLocked = new Set();
-  document.getElementById("dayModalTitle").textContent = `Turno ${ds}`;
+  document.getElementById("dayModalTitle").textContent = `Turno ${fmtIt(ds)}`;
   document.getElementById("edNote").value = edDraft.note || "";
   renderEditorContent();
   document.getElementById("dayModal").classList.add("open");
@@ -1748,7 +1770,7 @@ function autoFillWeek(monStr, layout) {
     applyDayEdit(ex, sug, false, false);
   }
   renderAll();
-  toast(`Settimana dal ${monStr} compilata (${layout} medici)! Premi 'Salva Online' per sincronizzare.`);
+  toast(`Settimana dal ${fmtIt(monStr)} compilata (${layout} medici)! Premi 'Salva Online' per sincronizzare.`);
 }
 
 // ==========================================
@@ -1856,7 +1878,7 @@ function openCalSyncModal() {
 function updateSyncPreview() {
   const s = document.getElementById("syncStart").value, e = document.getElementById("syncEnd").value;
   const scoped = dataset.turni.filter(t => t.data >= s && t.data <= e);
-  document.getElementById("syncPreviewText").textContent = `Verranno sincronizzati ${scoped.length} giorni compresi tra ${s} e ${e}.`;
+  document.getElementById("syncPreviewText").textContent = `Verranno sincronizzati ${scoped.length} giorni compresi tra ${fmtIt(s)} e ${fmtIt(e)}.`;
 
   let emptySlots = 0, conflictsCount = 0;
   for (const t of scoped) {
